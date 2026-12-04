@@ -1,0 +1,82 @@
+{
+  "raw": {
+    "base": {
+      "absrel": 0.11453045675725423,
+      "rmse": 0.39881174555100396,
+      "delta1": 0.8924370573594473,
+      "boundary_absrel": 0.1535303042051683,
+      "hard_edge_f1": 0.47847061140500297,
+      "canny_edge_f1": 0.5201314347957113,
+      "edge_accuracy_px": 2.980577391682084,
+      "edge_completeness_px": 4.762824619536529,
+      "RGB_only_false_edge_fraction": 0.17748845435924399,
+      "protected_max_change_m": 0.0,
+      "protected_mean_change_m": 0.0,
+      "protected_fraction": 1.0,
+      "changed_fraction": 0.0,
+      "mean_displacement_px": 0.0,
+      "max_displacement_px": 0.0,
+      "fold_fraction": 0.0
+    },
+    "refined": {
+      "absrel": 0.11412284874107048,
+      "rmse": 0.3972587754315802,
+      "delta1": 0.8928772558900806,
+      "boundary_absrel": 0.15043609718130319,
+      "hard_edge_f1": 0.48671414929867,
+      "canny_edge_f1": 0.5255745773490103,
+      "edge_accuracy_px": 2.88756673550719,
+      "edge_completeness_px": 4.7843734891413625,
+      "RGB_only_false_edge_fraction": 0.170160004489725,
+      "protected_max_change_m": 0.0,
+      "protected_mean_change_m": 0.0,
+      "protected_fraction": 0.8871512779531419,
+      "changed_fraction": 0.11182289968147313,
+      "mean_displacement_px": 0.31140398344634507,
+      "max_displacement_px": 0.7012046052866391,
+      "fold_fraction": 0.0
+    },
+    "fixed_steps": 1,
+    "fixed_alpha": 1.0
+  },
+  "calibrated": {
+    "base": {
+      "absrel": 0.10162321346461459,
+      "rmse": 0.39633707187807893,
+      "delta1": 0.8962912477412897,
+      "boundary_absrel": 0.13993425636663,
+      "hard_edge_f1": 0.47847053909534343,
+      "canny_edge_f1": 0.5201321217937779,
+      "edge_accuracy_px": 2.980577737237916,
+      "edge_completeness_px": 4.762824011043289,
+      "RGB_only_false_edge_fraction": 0.17748845435924399,
+      "protected_max_change_m": 0.0,
+      "protected_mean_change_m": 0.0,
+      "protected_fraction": 1.0,
+      "changed_fraction": 0.0,
+      "mean_displacement_px": 0.0,
+      "max_displacement_px": 0.0,
+      "fold_fraction": 0.0
+    },
+    "refined": {
+      "absrel": 0.10139262356909087,
+      "rmse": 0.3955720931650698,
+      "delta1": 0.8963558427527447,
+      "boundary_absrel": 0.1382153191979688,
+      "hard_edge_f1": 0.4867294265295661,
+      "canny_edge_f1": 0.5254976565123266,
+      "edge_accuracy_px": 2.888411283050543,
+      "edge_completeness_px": 4.784707349064326,
+      "RGB_only_false_edge_fraction": 0.17014571591954256,
+      "protected_max_change_m": 0.0,
+      "protected_mean_change_m": 0.0,
+      "protected_fraction": 0.8871512907721558,
+      "changed_fraction": 0.11180703615167048,
+      "mean_displacement_px": 0.31507097229088116,
+      "max_displacement_px": 0.7046597076391955,
+      "fold_fraction": 0.0
+    },
+    "fixed_steps": 1,
+    "fixed_alpha": 1.0
+  }
+}

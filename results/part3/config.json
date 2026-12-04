@@ -1,0 +1,95 @@
+{
+  "direction": "C: edge-aware geometric refinement; no depth-value residual prediction",
+  "primary_seed": 13,
+  "replication_seeds": [
+    37,
+    73
+  ],
+  "jobs": [
+    [
+      "reg",
+      13
+    ],
+    [
+      "reg",
+      37
+    ],
+    [
+      "reg",
+      73
+    ],
+    [
+      "continued",
+      13
+    ],
+    [
+      "continued",
+      37
+    ],
+    [
+      "continued",
+      73
+    ],
+    [
+      "fm",
+      13
+    ],
+    [
+      "fm",
+      37
+    ],
+    [
+      "fm",
+      73
+    ],
+    [
+      "rollout",
+      13
+    ],
+    [
+      "rollout",
+      37
+    ],
+    [
+      "rollout",
+      73
+    ],
+    [
+      "nosam_reg",
+      13
+    ],
+    [
+      "nosam_fm",
+      13
+    ]
+  ],
+  "updates_each_stage": 1500,
+  "initial_reg_lr": 0.0001,
+  "adaptation_lr": 1e-05,
+  "batch": 8,
+  "crop": [
+    192,
+    256
+  ],
+  "lattice_cell": 4,
+  "max_displacement_pixels": 4.0,
+  "band_pixels": 8.0,
+  "parameters": 119714,
+  "frozen_base": "coarse_to_fine recurrent_13, four steps, alpha1, fixed training-only metric calibration",
+  "SAM": "cached class-agnostic objects/parts plus SLIC background, not class labels; proximity<=4px to predicted depth edges",
+  "condition": "quarter-resolution pooled RGB, base log depth/gradients, SAM edge, gate, normal, signed nearest-SAM normal offset",
+  "renderer": "full-resolution normal-displacement sampling of frozen base; exact protected-pixel identity; max4px; identity-sampling correction",
+  "source_state": "zero normal-displacement coefficients, target optimized training displacement lattice",
+  "FM_loss": "MSE(v(t*target,t),target) on active coefficients plus GT loss after actual differentiable2/4-step integration",
+  "rollout_control": "same initial reg weights and actual trajectory/render loss, removes FM path matching",
+  "FM_time": "20% t0,80% uniform; deterministic source; no random source noise or GRPO",
+  "curriculum": "first one-third adaptation updates use2-step rendering, then4; checkpoints always evaluated at4NFE",
+  "continued_reg_control": "same extra update count, same initializer, one-shot teacher regression plus render loss",
+  "budgets": "update counts match for adaptations; FM has extra interpolant evaluation; wall-clock time recorded",
+  "checkpoint_selection": "24 fixed full dev images, full strength, minimize -CannyF1-.25HardF1+.5boundaryAbsRel+.1AbsRel",
+  "final_selection": "all156dev, NFE1/2/4 and displacement strengths0/.25/.5/1; eligible AbsRel and RMSE <= frozen base*1.005, delta1 >= base-.001; same boundary-focused cost; tie lower NFE then strength",
+  "full_test_NFE": "primary13 all NFEs for FM/rollout; other seeds selected NFE; full-strength results always also reported",
+  "preservation": "original best models unchanged, SHA256 verified",
+  "scope": "NYU test set was examined in earlier experiments; new parameters selected on development only. Learned results are distinct from GT-guided repairability diagnostic.",
+  "prior_art": "Displacement-based depth refinement: Ramamonjisoa et al., CVPR2020, arXiv2002.12730. Proposed here: constrained normal-lattice FM with semantic consistency and interior identity, not first depth warping."
+}

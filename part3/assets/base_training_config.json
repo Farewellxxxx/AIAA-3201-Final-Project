@@ -1,0 +1,91 @@
+{
+  "task": "Conditional transport from coarse log metric depth to fine log metric depth",
+  "train_images": 639,
+  "development_images": 156,
+  "test_images": 654,
+  "model_parameters": 390097,
+  "architecture": "4-level convolutional UNet16/32/64/96, RGB/coarse-depth gradients, full-image RGB/depth statistics at bottleneck, no spatial normalization",
+  "initialization": "identity via zero output; unused state/time input weights zero; identical initialization across algorithms within seed",
+  "seeds": [
+    13,
+    37,
+    73
+  ],
+  "training_jobs": [
+    [
+      "reg",
+      13
+    ],
+    [
+      "reg",
+      37
+    ],
+    [
+      "reg",
+      73
+    ],
+    [
+      "fm",
+      13
+    ],
+    [
+      "fm",
+      37
+    ],
+    [
+      "fm",
+      73
+    ],
+    [
+      "recurrent",
+      13
+    ]
+  ],
+  "updates": 3000,
+  "batch": 8,
+  "crop": [
+    192,
+    256
+  ],
+  "lr": 0.0001,
+  "optimizer": "AdamW wd1e-4, gradient clip1",
+  "source": "log calibrated UniDepth + sigma*Gaussian; sigma drawn uniformly from [0,.02,.06]",
+  "time": "20% t=0, 80% Uniform[0,1]",
+  "fm_target": "x1-x0; squared velocity error plus endpoint depth/edge supervision",
+  "geometry_weights": {
+    "relative_error": 1.0,
+    "boundary_relative_error": 0.25,
+    "signed_log_gradient_error": 0.15
+  },
+  "inference": "FP32 deterministic Euler ODE from source mean, no SDE and no candidate averaging; probabilistic calibration is not claimed",
+  "NFE_candidates": [
+    1,
+    2,
+    4
+  ],
+  "inference_strengths": [
+    0,
+    0.25,
+    0.5,
+    1
+  ],
+  "strength_scope": "only learned log correction beyond the fixed training-only calibration; alpha0 returns calibrated UniDepth",
+  "checkpoint_selection": "24 fixed full-resolution dev frames, cost AbsRel+.4boundaryAbsRel-.05CannyF1, fixed4NFE for FM/recurrent",
+  "final_selection": "all156dev; same cost; eligible AbsRel<=calibrated baseline*1.005 and CannyF1>=calibrated baseline-.002; tie favors lower NFE then lower alpha",
+  "primary_seed": 13,
+  "replication_seeds": [
+    37,
+    73
+  ],
+  "recurrent_control": "4 actual model states per update, stop-gradient between stages; same parameter updates, approximately4x training forwards; no FM interpolation",
+  "data_augmentation": "random crops, half GT-boundary-centered on train only, horizontal flips; no new independent scenes",
+  "removed_components": [
+    "SAM",
+    "DepthFM",
+    "GRPO",
+    "high-pass restriction",
+    "40% uncertainty gate"
+  ],
+  "legacy_comparison": "Previous SAM/FM pipeline is preserved unchanged. Cross-pipeline differences include architecture, gates, initialization, calibration and training budget; not a single-factor SAM ablation.",
+  "test_disclosure": "Existing NYU test results were inspected repeatedly before this study. No new settings use test feedback; results remain exploratory."
+}

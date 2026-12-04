@@ -1,0 +1,26 @@
+{
+  "fm_13": {
+    "median_seconds": 0.6540924049913883,
+    "peak_GPU_MB": 2213.785088,
+    "repetitions_after_warmup": 3,
+    "image_id": 0,
+    "input": [
+      480,
+      640
+    ],
+    "network_precision": "FP32; SAM FP16",
+    "scope": "Fresh process: frozen recurrent base + SAM if used + CPU geometry + transport. Raw UniDepth generation and file I/O excluded. GPU peak is torch.max_memory_allocated."
+  },
+  "nosam_fm_13": {
+    "median_seconds": 0.06031078286468983,
+    "peak_GPU_MB": 179.900416,
+    "repetitions_after_warmup": 3,
+    "image_id": 0,
+    "input": [
+      480,
+      640
+    ],
+    "network_precision": "FP32; no SAM",
+    "scope": "Fresh process: frozen recurrent base + SAM if used + CPU geometry + transport. Raw UniDepth generation and file I/O excluded. GPU peak is torch.max_memory_allocated."
+  }
+}
