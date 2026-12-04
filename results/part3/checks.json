@@ -1,0 +1,16 @@
+{
+  "passed": [
+    "exact identity at zero displacement",
+    "nonzero warp derivative at identity",
+    "one-pixel translation analytic check",
+    "bounded physical displacement",
+    "exact protected-pixel identity",
+    "horizontal-flip geometry equivariance",
+    "SAM features removed in no-SAM condition",
+    "regression-to-FM initialization equivalence for1/2/4steps",
+    "teachers contain train IDs only",
+    "frozen original files unchanged"
+  ],
+  "original_files_verified": 150,
+  "teacher_count": 639
+}

@@ -12,6 +12,8 @@ __pycache__/
 *.part
 tmp/
 submission/
+outputs/
+.venv-part3/
 .env
 .env.*
 *.pem

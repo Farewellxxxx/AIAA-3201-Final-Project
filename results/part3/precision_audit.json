@@ -1,0 +1,26 @@
+{
+  "development_only": true,
+  "rows": [
+    {
+      "id": 21,
+      "max_depth_difference_m": 4.76837158203125e-05,
+      "mean_depth_difference_m": 7.43482573284382e-08
+    },
+    {
+      "id": 22,
+      "max_depth_difference_m": 2.3365020751953125e-05,
+      "mean_depth_difference_m": 3.8952565617478285e-09
+    },
+    {
+      "id": 23,
+      "max_depth_difference_m": 3.4332275390625e-05,
+      "mean_depth_difference_m": 2.443945712471418e-09
+    },
+    {
+      "id": 24,
+      "max_depth_difference_m": 2.86102294921875e-06,
+      "mean_depth_difference_m": 1.994194365195767e-09
+    }
+  ],
+  "scope": "FP32 computed semantic-offset versus FP16 stored semantic-offset feature. Initial cache construction used FP32 for some training images; inference and reusable cache use FP16. Other geometry and network arithmetic are FP32."
+}

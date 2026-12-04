@@ -1,0 +1,20 @@
+{
+  "representation": "quarter-resolution scalar normal-displacement lattice; full-resolution gates/normals/rendering",
+  "max_displacement_pixels": 4.0,
+  "source_band_pixels": 8.0,
+  "SAM_proximity_pixels": 4,
+  "teacher": "60 projected Adam steps lr.08, best training objective including identity; GT target only for train labels and explicitly marked dev diagnostic",
+  "loss": {
+    "ROI_relative": 0.5,
+    "signed_log_gradient": 2.0,
+    "soft_predicted_edge_GT_distance": 0.1,
+    "lattice_TV": 0.003,
+    "lattice_magnitude": 0.001,
+    "Jacobian_fold_penalty": 0.01
+  },
+  "test_GT_teacher": false,
+  "references": [
+    "https://arxiv.org/abs/2002.12730",
+    "https://arxiv.org/abs/2210.02747"
+  ]
+}

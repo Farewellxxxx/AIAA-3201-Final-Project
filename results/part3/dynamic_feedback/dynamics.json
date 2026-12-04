@@ -1,0 +1,235 @@
+{
+  "static_bridge_13": {
+    "steps_full_strength": {
+      "0": {
+        "absrel": 0.09887207807905049,
+        "rmse": 0.38061733954427385,
+        "delta1": 0.9046740111925374,
+        "boundary_absrel": 0.13825423067187717,
+        "hard_edge_f1": 0.48056860390622474,
+        "canny_edge_f1": 0.5209012077824872
+      },
+      "1": {
+        "absrel": 0.09879817775131038,
+        "rmse": 0.38030808523939075,
+        "delta1": 0.9047216915150433,
+        "boundary_absrel": 0.13769495413487956,
+        "hard_edge_f1": 0.48375281475387744,
+        "canny_edge_f1": 0.522251981266216
+      },
+      "2": {
+        "absrel": 0.09873208477331899,
+        "rmse": 0.3800699149702889,
+        "delta1": 0.9047551875985784,
+        "boundary_absrel": 0.13719966319672308,
+        "hard_edge_f1": 0.4862728483313988,
+        "canny_edge_f1": 0.5233226984951599
+      },
+      "3": {
+        "absrel": 0.09867427867687861,
+        "rmse": 0.3799034485865723,
+        "delta1": 0.9047718266787269,
+        "boundary_absrel": 0.13677230422738623,
+        "hard_edge_f1": 0.487796485392246,
+        "canny_edge_f1": 0.5243332252790769
+      },
+      "4": {
+        "absrel": 0.09862529396322323,
+        "rmse": 0.3798099578995996,
+        "delta1": 0.9047700512452903,
+        "boundary_absrel": 0.13641725020090428,
+        "hard_edge_f1": 0.4880967280653801,
+        "canny_edge_f1": 0.5245422904971928
+      }
+    },
+    "sensitivity_first32": {
+      "feedback_delta": 0.00019328293888065673,
+      "time_delta": 0.0024515102195437066,
+      "state_and_feedback_delta": 0.0023206728692457546,
+      "velocity_magnitude": 0.0889782146550715,
+      "feature_change": 0.0016233267365350912
+    },
+    "GT_slots_inference_independence": true,
+    "checkpoint_step": 1500
+  },
+  "dynamic_linear_13": {
+    "steps_full_strength": {
+      "0": {
+        "absrel": 0.09887207807905049,
+        "rmse": 0.38061733954427385,
+        "delta1": 0.9046740111925374,
+        "boundary_absrel": 0.13825423067187717,
+        "hard_edge_f1": 0.48056860390622474,
+        "canny_edge_f1": 0.5209012077824872
+      },
+      "1": {
+        "absrel": 0.09880420976804219,
+        "rmse": 0.38033395489878036,
+        "delta1": 0.9047171664031077,
+        "boundary_absrel": 0.13774178349431596,
+        "hard_edge_f1": 0.483415554239556,
+        "canny_edge_f1": 0.5219868086458396
+      },
+      "2": {
+        "absrel": 0.09874268448510219,
+        "rmse": 0.38010985641288897,
+        "delta1": 0.904747502599696,
+        "boundary_absrel": 0.13728139380800577,
+        "hard_edge_f1": 0.4857336308772141,
+        "canny_edge_f1": 0.5230834984854787
+      },
+      "3": {
+        "absrel": 0.09868785941001189,
+        "rmse": 0.3799457201928687,
+        "delta1": 0.9047623341988731,
+        "boundary_absrel": 0.13687598671319423,
+        "hard_edge_f1": 0.4873147795665794,
+        "canny_edge_f1": 0.5236240455863078
+      },
+      "4": {
+        "absrel": 0.0986401610543438,
+        "rmse": 0.37984286454802657,
+        "delta1": 0.904763808385481,
+        "boundary_absrel": 0.13652905240602717,
+        "hard_edge_f1": 0.48779457477730265,
+        "canny_edge_f1": 0.5240655647312082
+      }
+    },
+    "sensitivity_first32": {
+      "feedback_delta": 0.00023581071559419797,
+      "time_delta": 0.0012008552221232094,
+      "state_and_feedback_delta": 0.0017580652711330913,
+      "velocity_magnitude": 0.0833685346879065,
+      "feature_change": 0.0015255750399774115
+    },
+    "GT_slots_inference_independence": true,
+    "checkpoint_step": 1250
+  },
+  "dynamic_bridge_13": {
+    "steps_full_strength": {
+      "0": {
+        "absrel": 0.09887207807905049,
+        "rmse": 0.38061733954427385,
+        "delta1": 0.9046740111925374,
+        "boundary_absrel": 0.13825423067187717,
+        "hard_edge_f1": 0.48056860390622474,
+        "canny_edge_f1": 0.5209012077824872
+      },
+      "1": {
+        "absrel": 0.09880426634026324,
+        "rmse": 0.38033416949091364,
+        "delta1": 0.9047171920411357,
+        "boundary_absrel": 0.1377420880020055,
+        "hard_edge_f1": 0.48341607292468186,
+        "canny_edge_f1": 0.52199938051933
+      },
+      "2": {
+        "absrel": 0.09874286611384307,
+        "rmse": 0.38011047901055717,
+        "delta1": 0.9047474513236401,
+        "boundary_absrel": 0.1372824983747189,
+        "hard_edge_f1": 0.485727755510816,
+        "canny_edge_f1": 0.5229857822958613
+      },
+      "3": {
+        "absrel": 0.09868821536540462,
+        "rmse": 0.3799467638241833,
+        "delta1": 0.9047624111129571,
+        "boundary_absrel": 0.1368782317467796,
+        "hard_edge_f1": 0.487298490629785,
+        "canny_edge_f1": 0.5237001735830308
+      },
+      "4": {
+        "absrel": 0.09864071819330136,
+        "rmse": 0.37984413692010865,
+        "delta1": 0.904763885299565,
+        "boundary_absrel": 0.13653259951780158,
+        "hard_edge_f1": 0.4877881806399703,
+        "canny_edge_f1": 0.5240344238126277
+      }
+    },
+    "sensitivity_first32": {
+      "feedback_delta": 0.00023233874321704207,
+      "time_delta": 0.001437934253772255,
+      "state_and_feedback_delta": 0.0017740154617058579,
+      "velocity_magnitude": 0.08323133434168994,
+      "feature_change": 0.0015234984230119153
+    },
+    "GT_slots_inference_independence": true,
+    "checkpoint_step": 1250
+  },
+  "dynamic_rollout_13": {
+    "steps_full_strength": {
+      "0": {
+        "absrel": 0.09887207807905049,
+        "rmse": 0.38061733954427385,
+        "delta1": 0.9046740111925374,
+        "boundary_absrel": 0.13825423067187717,
+        "hard_edge_f1": 0.48056860390622474,
+        "canny_edge_f1": 0.5209012077824872
+      },
+      "1": {
+        "absrel": 0.09878122864112417,
+        "rmse": 0.380250211700527,
+        "delta1": 0.9047235374530567,
+        "boundary_absrel": 0.13757568436769863,
+        "hard_edge_f1": 0.48405850216219987,
+        "canny_edge_f1": 0.5216695922650847
+      },
+      "2": {
+        "absrel": 0.0987016550974529,
+        "rmse": 0.37999157037434783,
+        "delta1": 0.9047478679415945,
+        "boundary_absrel": 0.13698866222916095,
+        "hard_edge_f1": 0.4866743222389739,
+        "canny_edge_f1": 0.5229406782653774
+      },
+      "3": {
+        "absrel": 0.09863432289122169,
+        "rmse": 0.37984487117013327,
+        "delta1": 0.9047467398683641,
+        "boundary_absrel": 0.13650079399339346,
+        "hard_edge_f1": 0.48739306050237347,
+        "canny_edge_f1": 0.5229487115880254
+      },
+      "4": {
+        "absrel": 0.09858017311470924,
+        "rmse": 0.37981405754300795,
+        "delta1": 0.9047193199974568,
+        "boundary_absrel": 0.1361194712509687,
+        "hard_edge_f1": 0.48668731495721396,
+        "canny_edge_f1": 0.522903339689826
+      }
+    },
+    "sensitivity_first32": {
+      "feedback_delta": 7.945503864448256e-05,
+      "time_delta": 0.002791846840409562,
+      "state_and_feedback_delta": 0.00013453756832859654,
+      "velocity_magnitude": 0.121809913078323,
+      "feature_change": 0.002163920644306927
+    },
+    "GT_slots_inference_independence": true,
+    "checkpoint_step": 1250
+  },
+  "benchmark": {
+    "scope": "prepared RGB/base/gate/normals/edge-vector tensors -> depth; includes feedback, excludes SAM/base model/CPU edge-vector generation/I-O; one fixed frame,30 repeats",
+    "results": {
+      "static_bridge_13_n1": {
+        "median_seconds": 0.0011933979112654924,
+        "peak_MB": 70.648832
+      },
+      "static_bridge_13_n4": {
+        "median_seconds": 0.002614153316244483,
+        "peak_MB": 70.648832
+      },
+      "dynamic_bridge_13_n1": {
+        "median_seconds": 0.00170301110483706,
+        "peak_MB": 70.648832
+      },
+      "dynamic_bridge_13_n4": {
+        "median_seconds": 0.00474515138193965,
+        "peak_MB": 70.648832
+      }
+    }
+  }
+}
