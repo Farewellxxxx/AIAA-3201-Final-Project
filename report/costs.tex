@@ -1,0 +1,19 @@
+\input{tables/cost-numbers}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Method & Time (ms) & Peak (MiB)\\
+\midrule
+\inputrows{tables/costs.tex}
+\bottomrule
+\end{tabular}
+\caption{Measured school-node cost. Time is per stereo pair, NYU image or source video frame. The GPU column gives maximum PyTorch memory allocated within each run. SGBM uses the CPU.}
+\label{tab:costs}
+\end{table}
+
+Table~\ref{tab:costs} uses the school RTX A6000 with PyTorch 2.7.1 and CUDA 12.8 for the learned models. NYU inputs are $480\times640$ and outputs are float32 depth at the same size. The observed UniDepthV2 and SAM encoder sizes are \netInputs{} and \samInputs{}. Both use native FP16 autocast and the metric refiners run in FP32. For each variant we begin with resident weights in a fresh process, warm on \warmImages{} images, and report the median over \timedImages{} other test images. Wall time spans in-memory RGB through CPU-resident depth, with CUDA synchronization and fresh segmentation when required. It excludes loading, disk access and scoring.
+
+The full pipeline takes a median \fullMedianMS{} ms (90th percentile \fullPninety{} ms). Producing the segmentation partition, including SAM, SLIC and mask merging, takes a median \segmentMS{} ms. This stage explains why a compact warp network adds considerable end-to-end cost. Disabling mask guidance lowers latency and also changes which boundaries may move.
+
+For video, FP16 timing covers inference and assembly of the 70-frame output, after warm-up on one frame for DA V2 or a 32-frame prefix for VDA. Dividing by source frames gives amortized offline throughput. We record maximum live allocation as the windows run sequentially. The shared A6000 showed zero initial utilization at the start of this separate video timing run. Stereo timings use four CPU threads on an AMD EPYC 7763, with an untimed warm-up and five timed calls per scene. We average the scene medians for resident grayscale input pairs.
