@@ -1,0 +1,20 @@
+\subsection{Does flow matching account for the improvement?}
+
+The final model raises Canny F1 by \warpDelta{} relative to the frozen base and by \regDelta{} relative to continued displacement regression. The latter comparison controls for the choice to move existing depth samples, the mask features, the rendering loss, the initializer, and the available update budget. For seed 13, development selection kept the initialization checkpoint (zero extra training updates) for continued regression and the checkpoint after 1,500 updates for FM. Both selected models use one inference step at full strength. The unrolled-loss control attains the lowest AbsRel and RMSE in the table, whereas the primary model has the highest Canny F1 and jump F1. Scene intervals support the boundary gain over the frozen base and the mask-free variant. Both the regression and unrolled comparisons have intervals spanning zero. The result supports the spatial representation more strongly than the FM-specific training objective.
+
+\input{intervals}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{../results/school_a6000/figures/nyu_cases.png}
+\caption{School A6000 predictions on three difficult NYU images selected in the earlier raw-baseline study. The first four columns share scene coordinates and a common metric depth scale. At right, the outlined crop shows undilated Canny contours over RGB. Cyan denotes filled ground truth, amber denotes prediction, and white marks exact overlap. The quantitative F1 tolerates a two-pixel offset.}
+\label{fig:cases}
+\end{figure*}
+
+\paragraph{Previously released training runs.}
+To gauge seed sensitivity, we also refer to the original RTX 5060 Ti experiments on seeds 13, 37 and 73. Mean Canny F1 across the three was 0.523629 for static FM and 0.522987 for continued regression. Two seeds improved, and one retained the initial regression checkpoint. In a separate dynamic variant, each integration step recomputed cues from the current depth and remaining edge mismatch. Its mean F1 was 0.523599. Freezing the initial feedback for seed 13 gave 0.524060, compared with 0.524056 when recomputing it. The extra feedback offered little measurable benefit under this selection rule. These results concern the released runs and provide a check on the interpretation of a single checkpoint.
+
+\paragraph{Sensitivity to the input depth.}
+The earlier RTX 5060 Ti experiments also applied the same fixed final warp directly to raw UniDepthV2 predictions. Canny F1 increased from 0.52013 to 0.52557, while AbsRel fell from 0.11453 to 0.11412. The latter error remained well above that of the recurrent base in the same experiment. This transfer illustrates how a method can produce a stronger contour score while leaving the larger distance errors of its source intact.
+
+\paragraph{A cross-device check.}
+For four fixed test IDs (0, 1, 8, 13), rescoring all 12 saved school depth maps reproduced every stored global and boundary metric for raw, base and final depth. On ID 0, the frozen base yields Canny F1 of 0.49432 on A6000 and 0.52238 in the prior RTX 5060 Ti record, despite an AbsRel difference of only 0.000024. The discrepancy is present before SAM or the learned warp runs. Across all 654 final predictions, the mean absolute cross-run difference is 0.00346 in Canny F1 and 0.000164 in AbsRel. The full-minus-base Canny F1 gain is 0.00352 in the released run and 0.00336 in the school run. The older release contains scores but no matching float maps for pixelwise comparison. We therefore cannot locate the first differing pixel or assign a cause. Image 944 illustrates Canny sensitivity directly. With the same A6000 final depth map and fixed reference contours, lowering only the prediction-side upper threshold from 80 to 79 increases retained edge pixels from 310 to 568 and F1 from 0.365 to 0.643. Every main result uses 80. This sensitivity test identifies a mechanism capable of a large score change without establishing that a threshold changed between the original runs.

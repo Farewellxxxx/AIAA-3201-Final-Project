@@ -1,0 +1,17 @@
+\subsection{Stereo correspondence and coverage}
+
+
+
+Across 15 scenes our school-node StereoSGBM run obtained 1.986 px mean disparity MAE with 75.285\% valid coverage. All 15 school disparity maps and their derived metric-depth maps match the stored Windows results pixel for pixel, including the invalid locations. The average combines very different pairs. For Piano and PianoL, the left photograph, calibration and reference disparity are identical, while the right photograph changes. Its mean grayscale intensity falls from 95.9 to 81.4 on the 0--255 scale. MAE changes from 1.247 to 6.622 px and coverage falls from 81.8\% to 58.1\%. For Jadeplant the mean over accepted pixels is 5.557 px and 57.8\% of the positive ground truth is covered (Fig.~\ref{fig:stereo}). Both error and coverage therefore matter even when two images show essentially the same geometry. A downstream distance calculation cannot recover a depth at pixels the matcher rejected.
+
+\subsection{Relative depth through the rollercoaster clip}
+
+
+
+We reduce the $960\times540$ clip to $640\times360$. Both Small networks receive $294\times518$ tensors (height by width). DA V2 sees one frame at a time. Offline VDA uses 32-frame windows with ten overlapping frames. Each method's minimum and maximum over the full clip define its color scale. All 70 frames of the $2.92$-second sequence were decoded from each comparison and application export at 24 fps.
+
+Figure~\ref{fig:video} shows a brief fluctuation on the orange rail entering from the left. Between frames 23 and 26, typical normalized DA V2 values on the orange pixels are 0.585, 0.526, 0.576 and 0.632. In VDA they are 0.540, 0.538, 0.540 and 0.554. These medians describe a fixed image window and a color-selected part of the visible rail. Camera motion changes which surface points enter the window. Later, in frames 48--64, both models preserve the train's broad trajectory as it descends the right-hand curve, while individual riders and nearby supports merge at crossings. The observations show how the predictions behave on one moving subject. They provide no metric ground truth or temporal error rate.
+
+\subsection{Computational cost}
+
+\input{costs}

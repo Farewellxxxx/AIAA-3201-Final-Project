@@ -1,0 +1,33 @@
+{
+  "gpu": "NVIDIA RTX A6000",
+  "platform": "Linux",
+  "python": "3.10.12",
+  "packages": {
+    "torch": "2.7.1+cu128",
+    "torchvision": "0.22.1+cu128",
+    "numpy": "1.26.4",
+    "scipy": "1.15.3",
+    "opencv-python": "4.11.0.86",
+    "h5py": "3.16.0",
+    "scikit-image": "0.25.2",
+    "timm": "1.0.22"
+  },
+  "sha256_verified_against_project_assets": {
+    "splits.mat": "6e081404491a8bfba2f066beaa9713ef6046f9007aa5f799f2a350506a580cee",
+    "nyu_depth_v2_labeled.mat": "2d724b0c0ab358aa1ce5df855e5bd14a2279ab7202efe22f32a30d612dcb86aa",
+    "unidepth/model.safetensors": "93705cb3295dd7476b44911b8a55f5215bf74e8d5eccd27cecdb1b338270a648",
+    "unidepth/config.json": "ecc1f898690debe387d10329cca5d9d66a0a447ce83c3a2a7ae3673c7ce43cfe",
+    "SAM ViT-B": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
+    "base_recurrent_13.pt": "1484837b0ffdeac51c9f5cce7fc2f4045d732d186058147ca6c198400619d831",
+    "fm_13.pt": "c816493a45e1a25818a78ff3703ba56cce07262c66a71f042eaa486d5714b619",
+    "continued_13.pt": "fb0cd3d30db60db0ee9ba8e85dc0a9dcb34a1b98aa7a288641d99c3b2d0a8442",
+    "rollout_13.pt": "c74a47efc39e7a4f0dd683e23ccdca6d6976ca959cac7bb4734c6d19e74e5da3",
+    "nosam_fm_13.pt": "04c62b1a7f9fc56889c6875fa06c4d62c617efbf0a69b14a579332ec9c93a9ad",
+    "split.json": "818e0b2e6fc6bdb9ad0c9c0229d95405ac53953ad1ce5a0c6402a69bff4fc3ed",
+    "scale_fit.json": "5836380f1229656e6fabcd914f36417215f4094be2f4f8ad9312e70dcd6b6afa",
+    "selection_frozen.json": "5a9576a4d0ff5864c748e542cac51a1a7028bc8a49cf827573df1c49d75e2c94"
+  },
+  "raw_inference_split": "test",
+  "test_scale_alignment": false,
+  "trained_refiner_weights": "Existing team checkpoints. No training during the school-node reproduction."
+}

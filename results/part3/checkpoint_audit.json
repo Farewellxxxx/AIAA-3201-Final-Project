@@ -1,0 +1,114 @@
+[
+  {
+    "model": "reg_13",
+    "step": 1500,
+    "panel_cost": -0.6237113046930397,
+    "initial_sha256": "02dcc0b404e9115a4858910ba82a535eb1a62fc57f66d5edabf0cf8d18faea02",
+    "offset_strength": 0.014997333288192749,
+    "sha256": "f207fd54b2b2b0c2b07b9eba8066a5f0d1fa897033887f201cc02782b4699237"
+  },
+  {
+    "model": "reg_37",
+    "step": 750,
+    "panel_cost": -0.6218379452234921,
+    "initial_sha256": "6639545386cb89d01ccdb86e6e1ef75e938ec2717d6d3c68f27ef633e52fa17a",
+    "offset_strength": 0.014995759353041649,
+    "sha256": "394e44052912d58110f3c3bf98796f9d6b8b59f4c95b0620cbac41d07c6c0984"
+  },
+  {
+    "model": "reg_73",
+    "step": 1500,
+    "panel_cost": -0.6212647360354522,
+    "initial_sha256": "f1dc29ac85ea9147602e079432da85fabdb9cf3b03471f84f09fc1c3bf6e9d4e",
+    "offset_strength": 0.016661841422319412,
+    "sha256": "05a1501064684063b41107d0a74f0b87dea61b7001c7316a6b7abded807ebda3"
+  },
+  {
+    "model": "continued_13",
+    "step": 0,
+    "panel_cost": -0.6237113046930397,
+    "initial_sha256": "9da9626f375b2b49e6062a3faac44bcb8f5ff7eb3f6d33f22a0e6af1a1c7ef0f",
+    "offset_strength": 0.014997333288192749,
+    "sha256": "fb0cd3d30db60db0ee9ba8e85dc0a9dcb34a1b98aa7a288641d99c3b2d0a8442"
+  },
+  {
+    "model": "continued_37",
+    "step": 0,
+    "panel_cost": -0.6218379452234921,
+    "initial_sha256": "4c6e3eb9e3af5bc1cc022b6d03b08ed7181bccf0aa81e9824d475b53846528fa",
+    "offset_strength": 0.014995759353041649,
+    "sha256": "918a6d79a18510732a035b2dd3dc172c37d798a1e047875a9140ff61977a70f2"
+  },
+  {
+    "model": "continued_73",
+    "step": 500,
+    "panel_cost": -0.6231189655546164,
+    "initial_sha256": "66a20874151d06f6e6c2675b21656d92e7e6530548510a5620d77750ba70ad10",
+    "offset_strength": 0.016606565564870834,
+    "sha256": "96c61f3132eb8d89727cdae14f8116b4300fb8089ef142fe14a90628c596f0cd"
+  },
+  {
+    "model": "fm_13",
+    "step": 1500,
+    "panel_cost": -0.6237446795724355,
+    "initial_sha256": "9da9626f375b2b49e6062a3faac44bcb8f5ff7eb3f6d33f22a0e6af1a1c7ef0f",
+    "offset_strength": 0.014234151691198349,
+    "sha256": "c816493a45e1a25818a78ff3703ba56cce07262c66a71f042eaa486d5714b619"
+  },
+  {
+    "model": "fm_37",
+    "step": 0,
+    "panel_cost": -0.6218379452234921,
+    "initial_sha256": "4c6e3eb9e3af5bc1cc022b6d03b08ed7181bccf0aa81e9824d475b53846528fa",
+    "offset_strength": 0.014995759353041649,
+    "sha256": "7fcd8694f33f9a10348deaa425914118b0ee9d4c77c4cc81f1d99b3a1d92bd2d"
+  },
+  {
+    "model": "fm_73",
+    "step": 1500,
+    "panel_cost": -0.625279240646114,
+    "initial_sha256": "66a20874151d06f6e6c2675b21656d92e7e6530548510a5620d77750ba70ad10",
+    "offset_strength": 0.015088465064764023,
+    "sha256": "21d06ff37bc1a76b7864d09ee745162580c11e7516b192d65f8d3c0280c46e0b"
+  },
+  {
+    "model": "rollout_13",
+    "step": 1250,
+    "panel_cost": -0.6256598311136597,
+    "initial_sha256": "9da9626f375b2b49e6062a3faac44bcb8f5ff7eb3f6d33f22a0e6af1a1c7ef0f",
+    "offset_strength": 0.015116872265934944,
+    "sha256": "c74a47efc39e7a4f0dd683e23ccdca6d6976ca959cac7bb4734c6d19e74e5da3"
+  },
+  {
+    "model": "rollout_37",
+    "step": 1500,
+    "panel_cost": -0.6246362071102145,
+    "initial_sha256": "4c6e3eb9e3af5bc1cc022b6d03b08ed7181bccf0aa81e9824d475b53846528fa",
+    "offset_strength": 0.01664564572274685,
+    "sha256": "ae4bc70bcddde8e52c25ddf13ab5523977379f5eaf20965ea2d247f878ff3bf6"
+  },
+  {
+    "model": "rollout_73",
+    "step": 250,
+    "panel_cost": -0.6269113690374158,
+    "initial_sha256": "66a20874151d06f6e6c2675b21656d92e7e6530548510a5620d77750ba70ad10",
+    "offset_strength": 0.01669461280107498,
+    "sha256": "962e12f1161502cae92527c2229c0baef19f70e5cf61579ec62f5608a084970f"
+  },
+  {
+    "model": "nosam_reg_13",
+    "step": 1500,
+    "panel_cost": -0.6220252535355796,
+    "initial_sha256": "02dcc0b404e9115a4858910ba82a535eb1a62fc57f66d5edabf0cf8d18faea02",
+    "offset_strength": 0.0,
+    "sha256": "2630d2747c8ef6f89b11f248157e248124366f8505d39b8acff836dee2979a28"
+  },
+  {
+    "model": "nosam_fm_13",
+    "step": 1500,
+    "panel_cost": -0.6223438718166382,
+    "initial_sha256": "efac959c5d5f68740753ed2a05c7908610d8c257e42f6fc1c979c3c5fa034780",
+    "offset_strength": 0.0,
+    "sha256": "04c62b1a7f9fc56889c6875fa06c4d62c617efbf0a69b14a579332ec9c93a9ad"
+  }
+]

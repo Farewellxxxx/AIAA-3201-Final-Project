@@ -1,0 +1,53 @@
+{
+  "method": "Keep the GT's official 40/80 edges, depth, normalization, blur, low threshold 40, eroded mask and 2 px F1 tolerance fixed. Vary only the predicted-map upper threshold.",
+  "selection": "ID 0 frozen base was flagged by the pilot. ID 944 full FM was inspected after a large inter-device score difference was observed.",
+  "scope": "Post hoc sensitivity demonstration; official scores always use 80. The earlier device did not release matching float depths and these perturbations do not identify the source of the cross-device difference.",
+  "rows": [
+    {
+      "id": 0,
+      "method": "base",
+      "prediction_sha256": "dad785052bc79d3e2a0d8e1e406894624a988e0191270d3d7fab65f7ff1723bf",
+      "gt_edges": 1760,
+      "by_upper_threshold": {
+        "79": {
+          "edge_pixels": 1318,
+          "f1": 0.5107062109323047
+        },
+        "80": {
+          "edge_pixels": 1263,
+          "f1": 0.49432435803767133
+        },
+        "81": {
+          "edge_pixels": 1263,
+          "f1": 0.49432435803767133
+        }
+      },
+      "school_absrel": 0.0736292733903307,
+      "published_absrel": 0.07360528602425297,
+      "published_official_f1": 0.5223763000315159
+    },
+    {
+      "id": 944,
+      "method": "fm_13",
+      "prediction_sha256": "c432f05471150f2e1ab710d8fbaa8971aa9028e2e2289222793bb28eac84a70c",
+      "gt_edges": 898,
+      "by_upper_threshold": {
+        "79": {
+          "edge_pixels": 568,
+          "f1": 0.6430217759766348
+        },
+        "80": {
+          "edge_pixels": 310,
+          "f1": 0.36476110565810727
+        },
+        "81": {
+          "edge_pixels": 310,
+          "f1": 0.36476110565810727
+        }
+      },
+      "school_absrel": 0.04863691697845301,
+      "published_absrel": 0.04863995900406861,
+      "published_official_f1": 0.641154984514391
+    }
+  ]
+}

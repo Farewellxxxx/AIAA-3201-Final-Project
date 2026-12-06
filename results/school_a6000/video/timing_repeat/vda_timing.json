@@ -1,0 +1,22 @@
+{
+  "model": "Video Depth Anything-S",
+  "seconds_total": 4.138628927990794,
+  "seconds_per_source_frame": 0.05912327039986849,
+  "fps_effective": 16.91381402342426,
+  "peak_allocated_MB": 1320.2816,
+  "peak_reserved_MB": 1585.446912,
+  "network_shapes": [
+    [
+      32,
+      3,
+      294,
+      518
+    ]
+  ],
+  "normalization": [
+    0.0,
+    6.962652683258057
+  ],
+  "checkpoint_bytes": 116440756,
+  "timing_scope": "official inference pipeline, excludes warmup, loading and visualization"
+}

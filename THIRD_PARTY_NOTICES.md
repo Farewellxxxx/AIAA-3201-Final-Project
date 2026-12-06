@@ -18,3 +18,29 @@ observe each provider's model and dataset terms. The rollercoaster clip is the
 official Video Depth Anything example. The videos and NYU figures here are limited
 illustrative outputs derived from those sources. Bibliographic entries are in
 docs/references.bib. No independent license is granted over upstream assets.
+
+## Part3: UniDepthV2 boundary-aware refinement
+
+- UniDepthV2 remains the metric-depth backbone. Its source and foundation weights
+  are obtained separately under the upstream CC BY-NC4.0 terms; no pretrained
+  backbone tensors are redistributed in `part3/weights`.
+- Segment Anything: https://github.com/facebookresearch/segment-anything,
+  commit `dca509fe793f601edb92606367a655c15ac00fdf`, Apache2.0. The official
+  ViT-B checkpoint is downloaded separately. We use automatic class-agnostic
+  object/part masks, with scikit-image SLIC for remaining background regions.
+- scikit-image SLIC: https://scikit-image.org/docs/stable/api/skimage.segmentation.html.
+  Observe the scikit-image BSD license. OpenCV/SciPy/PyTorch retain their own licenses.
+- Flow Matching for Generative Modeling (Lipman et al.),
+  https://arxiv.org/abs/2210.02747, supplies the velocity-matching formulation.
+- Predicting Sharp and Accurate Occlusion Boundaries in Monocular Depth Estimation
+  Using Displacement Fields (Ramamonjisoa, Du and Lepetit, CVPR2020),
+  https://arxiv.org/abs/2002.12730, is prior work for displacement-based refinement.
+  We do not claim to invent depth warping. Our course exploration uses a bounded
+  scalar normal lattice, SAM support, interior protection and matched FM controls.
+- The small checkpoints under `part3/weights` are this project's learned
+  postprocessors, including a frozen recurrent base and boundary heads. Their
+  training uses NYU and UniDepth predictions; upstream model/data restrictions
+  still apply. They are not SAM, UniDepth or DepthFM foundation checkpoints.
+- No GRPO, pretrained DepthFM parameters or third-party temporal-flow code is
+  part of the selected Part3 method. NYU illustrations are limited educational
+  examples and are attributed to the dataset.

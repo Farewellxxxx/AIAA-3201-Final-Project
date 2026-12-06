@@ -12,12 +12,15 @@ __pycache__/
 *.part
 tmp/
 submission/
+outputs/
+.venv-part3/
 .env
 .env.*
 *.pem
 *.key
 # Generated inference caches and diagnostic runs
 results/nyu/predictions/
+results/video/*_depths.json
 results/video_518_diagnostic/
 # LaTeX temporary files
 *.aux

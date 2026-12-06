@@ -1,0 +1,69 @@
+{
+  "source_sha256": "7268cbecd9806a1e90a416de50dc02e50b4ae01428d5971837cf679dd0c87cb8",
+  "source_frames": 70,
+  "source_fps": 24.0,
+  "source_height_width": [
+    540,
+    960
+  ],
+  "depth_height_width": [
+    360,
+    640
+  ],
+  "fixed_clip_ranges": {
+    "dav2": [
+      0.0,
+      3.4449427127838135
+    ],
+    "vda": [
+      0.0,
+      6.962652683258057
+    ]
+  },
+  "rendered_videos": {
+    "rgb_depth_comparison.mp4": {
+      "decoded_frames": 70,
+      "fps": 24.0,
+      "height_width": [
+        398,
+        1920
+      ],
+      "sha256": "1c232b6b0494a9b07ff5939908c9437e1ceb7ef420717e5484e431b21f84a8e1"
+    },
+    "depth_aware_blur_demo.mp4": {
+      "decoded_frames": 70,
+      "fps": 24.0,
+      "height_width": [
+        398,
+        1920
+      ],
+      "sha256": "6890e41246c466315dfb44307dc578f5cc01d9fd7532c2b32077af336580d99d"
+    }
+  },
+  "rail_region_median_clip_normalized_depth": [
+    {
+      "frame": 23,
+      "orange_pixels": 353,
+      "dav2": 0.5851722359657288,
+      "vda": 0.5396291017532349
+    },
+    {
+      "frame": 24,
+      "orange_pixels": 352,
+      "dav2": 0.526402473449707,
+      "vda": 0.5382721424102783
+    },
+    {
+      "frame": 25,
+      "orange_pixels": 310,
+      "dav2": 0.5760932564735413,
+      "vda": 0.5401521921157837
+    },
+    {
+      "frame": 26,
+      "orange_pixels": 294,
+      "dav2": 0.6323175430297852,
+      "vda": 0.5542802810668945
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "ids": [
+    8,
+    154,
+    300,
+    461,
+    579,
+    707,
+    822,
+    991,
+    1123,
+    1215,
+    1329,
+    1448
+  ],
+  "warmup_ids": [
+    0,
+    1
+  ],
+  "gpu": "NVIDIA RTX A6000",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.10.12",
+  "visible_devices": null,
+  "input_hw": [
+    480,
+    640
+  ],
+  "output_hw": [
+    480,
+    640
+  ],
+  "batch_size": 1,
+  "observed_encoder_input_bchw": {
+    "unidepth_vit": [
+      1,
+      3,
+      490,
+      644
+    ]
+  },
+  "timing_scope": "In-memory RGB through CPU float32 depth, synchronized wall time. Model loading, image decoding, disk I/O and scoring excluded. A fresh process per method.",
+  "precision": "Official UniDepthV2 infer FP16 autocast; SAM generator FP16 autocast; learned refinement FP32 (geometry features round-tripped through FP16); TF32 disabled.",
+  "cache": "Resident weights only; raw depth and segmentation regenerated for each frame when used.",
+  "stage_definitions": {
+    "raw_s": "RGB preprocessing, UniDepthV2 and CPU depth transfer",
+    "sam_slic_partition_s": "SAM mask generation, SLIC fallback and CPU mask partition",
+    "refinement_s": "Calibration, recurrent base, CPU geometry and transport including CPU output"
+  },
+  "metrics": {
+    "total_s": {
+      "median": 0.18539283843711019,
+      "mean": 0.23112834066463014,
+      "p90": 0.266119493637234,
+      "max": 0.5761901992373168
+    },
+    "raw_s": {
+      "median": 0.034455592976883054,
+      "mean": 0.048520477449831866,
+      "p90": 0.06947659030556678,
+      "max": 0.13342438824474812
+    },
+    "sam_slic_partition_s": {
+      "median": 0.0,
+      "mean": 0.0,
+      "p90": 0.0,
+      "max": 0.0
+    },
+    "refinement_s": {
+      "median": 0.14837025688029826,
+      "mean": 0.18260786321479827,
+      "p90": 0.22929364405572417,
+      "max": 0.44276581099256873
+    },
+    "peak_allocated_mib": {
+      "median": 490.9287109375,
+      "mean": 490.9287109375,
+      "p90": 490.9287109375,
+      "max": 490.9287109375
+    },
+    "peak_reserved_mib": {
+      "median": 606.0,
+      "mean": 606.0,
+      "p90": 606.0,
+      "max": 606.0
+    }
+  }
+}

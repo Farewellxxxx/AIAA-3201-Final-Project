@@ -1,0 +1,76 @@
+{
+  "scenes_verified": 15,
+  "scene_shapes_height_width": {
+    "Adirondack": [
+      496,
+      718
+    ],
+    "ArtL": [
+      277,
+      347
+    ],
+    "Jadeplant": [
+      497,
+      659
+    ],
+    "Motorcycle": [
+      497,
+      741
+    ],
+    "MotorcycleE": [
+      497,
+      741
+    ],
+    "Piano": [
+      481,
+      707
+    ],
+    "PianoL": [
+      481,
+      707
+    ],
+    "Pipes": [
+      485,
+      735
+    ],
+    "Playroom": [
+      476,
+      699
+    ],
+    "Playtable": [
+      463,
+      680
+    ],
+    "PlaytableP": [
+      462,
+      681
+    ],
+    "Recycle": [
+      486,
+      720
+    ],
+    "Shelves": [
+      497,
+      738
+    ],
+    "Teddy": [
+      375,
+      450
+    ],
+    "Vintage": [
+      480,
+      722
+    ]
+  },
+  "mean_scene_mae_px": 1.9861532727877298,
+  "mean_scene_coverage": 0.7528514194594025,
+  "checked": [
+    "CSV scene identities",
+    "positive-finite mask",
+    "depth in meters",
+    "disparity MAE",
+    "prediction coverage",
+    "scene averages",
+    "calibrated image dimensions"
+  ]
+}

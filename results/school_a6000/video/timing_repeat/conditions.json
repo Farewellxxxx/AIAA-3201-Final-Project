@@ -1,0 +1,11 @@
+{
+  "start_utc": "2026-12-06T18:47:51Z",
+  "initial_gpu_utilization_percent": 0,
+  "preexisting_compute_contexts": 3,
+  "sample_count": 33,
+  "maximum_simultaneous_compute_contexts": 4,
+  "distinct_contexts_introduced_during_monitoring": 1,
+  "shared_gpu": true,
+  "timing_schedule": "Separate repeat after this project's NYU inference and end-to-end benchmark",
+  "monitoring_scope": "GPU 0 compute-context snapshots at approximately one-second intervals. Other users could access the node."
+}

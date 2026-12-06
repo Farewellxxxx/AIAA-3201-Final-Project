@@ -1,0 +1,17 @@
+{
+  "images_per_comparison": 4,
+  "metric_max_difference": {
+    "fm_13": 0.0,
+    "continued_13": 0.0,
+    "rollout_13": 0.0,
+    "nosam_fm_13": 0.0
+  },
+  "cached_depth_CLI_max_difference_m": 0.0,
+  "RGB_only_CLI_max_difference_m": 0.0,
+  "scope": "Portable-code checks against original published run, not new full test results.",
+  "training_interfaces_smoke_passed": [
+    "static_boundary_regression_FM_rollout",
+    "base_depth_regression_FM_recurrent",
+    "dynamic_static_bridge_linear_bridge_rollout"
+  ]
+}

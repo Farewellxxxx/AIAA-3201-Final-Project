@@ -1,0 +1,18 @@
+{
+  "source": "Original school A6000 output files backed up from the verified run archives.",
+  "sha256": {
+    "nyu/predictions/base/0087.npy": "9cb97ee0f31291d503c3809c2fb8c3a305e72376f036a7c2c8fb4dde41c6119e",
+    "nyu/predictions/base/0468.npy": "4dae1dd3b9c11d6a837c753d8385dc040273efb5082d4a2d0d3f1b1ee64776b4",
+    "nyu/predictions/base/0516.npy": "fc5a44438c51501574564555a426f623ccc5191ef6e05c30265568b6f5e7a99b",
+    "nyu/predictions/fm_13/0087.npy": "e3030246fa2436f70adb204c75aafcc71ac063714a45acded32588efb7642c67",
+    "nyu/predictions/fm_13/0468.npy": "1c92aaace6160c58571747c26abc2c2e52208ced1f87dc11c7d16cc1969e1727",
+    "nyu/predictions/fm_13/0516.npy": "15c2cdce2d710812182656df17eb7e9956b57bface5eceae6e444107c465177c",
+    "nyu/predictions/raw/0087.npy": "4eda4c862b5a977f015b2e040730d5214310793bb97bfa76b6bcddee6a66b584",
+    "nyu/predictions/raw/0468.npy": "42797dc66deb4c3a5a306f9fdc650116b045cd60ef975f3d1657d0f4728ff394",
+    "nyu/predictions/raw/0516.npy": "9535011b49df24dc4bfa7ab994e2efe5ced2cc1cddb8330a843841a999237bd5",
+    "video/dav2_depths.json": "3c86953cda4d3bd27e9f857d94f71597e55e5d55b3896ef9f41dc35fe1bb5ba3",
+    "video/dav2_depths.npz": "123b0a28fcf6d32b5850995daf82ec9e62bdae5e59388be3325d74c8eb24721c",
+    "video/vda_depths.json": "3c86953cda4d3bd27e9f857d94f71597e55e5d55b3896ef9f41dc35fe1bb5ba3",
+    "video/vda_depths.npz": "09003e31d5cf508d18232def822b6aade04f8310bbbc8f03d45672d184e2ba98"
+  }
+}

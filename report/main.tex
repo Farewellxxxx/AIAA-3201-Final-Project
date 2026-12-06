@@ -1,0 +1,169 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{cvpr}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[breaklinks,colorlinks,allcolors=blue]{hyperref}
+\graphicspath{{figures/}}
+\makeatletter
+\let\inputrows\@@input
+\makeatother
+\input{tables/numbers}
+\def\confName{AIAA 3201}
+\def\confYear{2026}
+\title{How Much Can a Four-Pixel Warp Improve Monocular Metric Depth?}
+\author{Wenhan Xu \qquad Yongru Chen\\
+The Hong Kong University of Science and Technology (Guangzhou)}
+\newcommand{\repo}{\href{https://github.com/Farewellxxxx/AIAA-3201-Final-Project}{github.com/Farewellxxxx/AIAA-3201-Final-Project}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A depth map can put a wall at the right distance while placing a chair's silhouette several pixels inside it. We study how much such errors can be repaired by moving an existing depth boundary. Starting from RGB-only UniDepthV2 predictions, we freeze a global scale and a recurrent depth corrector, then learn a bounded warp along local edge normals. Class-agnostic instance and part masks restrict where the warp can act. On all 654 NYU Depth V2 test images, the complete supervised pipeline reduces mean absolute relative error from \rawAR{} to \fullAR{}. Adding the warp to the frozen base changes depth-edge F1 from \baseF{} to \fullF{}. The difference from matched displacement regression is $\regDelta{}$ F1, with a scene-bootstrap interval spanning zero. A calibrated stereo exercise and a 70-frame relative-depth video comparison illustrate errors in correspondence and temporal stability that the static warp cannot address. Our depth-aware background-blur example shows where these distinctions matter downstream. Code and results are available at \repo.
+\end{abstract}
+
+\section{Introduction}
+
+Consider the boundary between a chair back and a wall. A global scale correction can bring both surfaces closer to their measured depths, yet leave a narrow stripe of wall attached to the chair. A local correction can move that stripe. It has little leverage over a wall predicted one meter too close across its entire surface. Averaging errors over hundreds of thousands of pixels can hide the first problem, even when it is conspicuous in an application such as background blur.
+
+We ask how much depth accuracy comes from correcting distance, how much comes from correcting edge position, and whether flow matching (FM) offers an advantage over directly regressing the same displacement. The experiment starts with the public UniDepthV2 ViT-S checkpoint~\cite{unidepthv2}. We evaluate its raw metric output, a training-derived scale, a recurrent full-image correction, and a boundary module that moves existing depth values by at most four pixels. This decomposition gives the boundary module a specific job. The strongest comparison for that module uses the same corrected input, pixel support, and renderer for direct regression and FM.
+
+We also study two settings with different kinds of evidence. In rectified stereo, known camera calibration makes it possible to trace a poor distance estimate back to the disparity that produced it. In a video of a moving rollercoaster, repeated observations reveal changes in predicted contours, but there is no measured depth for the moving riders. We use Middlebury stereo to quantify correspondence error, NYU to measure metric accuracy and boundary agreement, and the designated video to inspect temporal behavior. All reported performance comparisons between static depth methods use paired images.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.97\textwidth]{pipeline.pdf}
+\caption{The metric branch has two ways to change a depth map. The upper path corrects depth values. The lower path estimates where values from the frozen base should be sampled. RGB and raw depth also supply the fallback superpixels. The velocity network conditions on pooled image and depth features as well as the boundary geometry. At inference all three learned components and the global scale are fixed.}
+\label{fig:pipe}
+\end{figure*}
+
+\section{Related Work}
+
+\paragraph{Correspondence and calibrated geometry.}
+Semiglobal matching aggregates stereo correspondence costs along several image paths~\cite{sgm}. Its smoothness penalty favors consistent disparity on a surface, while disparity changes remain possible at object boundaries. Middlebury provides high-resolution, calibrated stereo pairs and disparity ground truth~\cite{middlebury}. KITTI extends geometric evaluation to street scenes captured from a vehicle~\cite{kitti}. We use quarter-resolution Middlebury pairs here. A matcher can achieve a low error on the pixels it accepts by rejecting difficult regions, so the fraction it retains is essential to interpreting the error.
+
+\paragraph{Image depth and metric scale.}
+Dense Prediction Transformers combine transformer representations at multiple stages for dense prediction~\cite{dpt}. Depth Anything leveraged large-scale unlabeled images~\cite{da1}. Depth Anything V2 used synthetic supervision and pseudo-labeled real photographs to improve the detail and robustness of its relative-depth estimates~\cite{da2}. Its frame-wise Small checkpoint supplies a reference for our video experiment. UniDepth predicts camera-aware geometry from a single image~\cite{unidepth}. Its successor adds edge-guided learning and uncertainty prediction~\cite{unidepthv2}. Depth Pro also emphasizes sharp metric depth and focal-length estimation~\cite{depthpro}. We evaluate the compact UniDepthV2 model directly in meters, without supplying intrinsics or aligning its predictions to any test image.
+
+\paragraph{Boundary refinement.}
+Ramamonjisoa et al.\ showed that displacement fields can sharpen occlusion boundaries in a coarse monocular depth map~\cite{depthdisplacement}. This is the closest precedent for our renderer. We constrain a scalar displacement to the local edge normal and use nearby Segment Anything (SAM) masks~\cite{segmentanything} to limit its support. SLIC superpixels~\cite{slic} partition areas uncovered by SAM. The masks describe regions and parts, and do not provide category labels or establish that an appearance edge is a physical depth discontinuity. Conditional FM learns a velocity along paths between states~\cite{flowmatching}. Here a state is a grid of signed spatial offsets. We start each prediction at zero and evaluate a deterministic model with one selected velocity step.
+
+\paragraph{Temporal depth.}
+RAFT estimates motion by recurrently updating a flow field from all-pairs feature correlations~\cite{raft}. Such correspondences could transfer depth between visible surfaces, but occlusions break the mapping. Video Depth Anything (VDA) instead uses a spatial-temporal head with temporal gradient supervision and keyframe-based long-video inference~\cite{vda}. We compare its offline Small checkpoint with independently applied Depth Anything V2 Small on the same frames.
+
+\section{Method}
+
+
+
+\subsection{Stereo disparity and metric depth}
+
+For rectified left and right images, the horizontal offset between projections of a 3D point gives its disparity. Our grayscale OpenCV StereoSGBM matcher~\cite{opencv} uses a $5\times5$ block and three-way cost aggregation. Its minimum disparity is zero. We round each scene's supplied disparity range up to a multiple of 16. The two smoothness penalties are 200 and 800, the uniqueness ratio is 10, and speckle filtering uses a 100-pixel window with range 2. We divide the fixed-point output by 16 before converting a valid pixel disparity $d$ to meters via
+\begin{equation}
+    z = \frac{fB}{1000(d+o)} .
+    \label{eq:stereo}
+\end{equation}
+Here $f$ is the focal length in pixels, $o$ is the principal-point offset (\texttt{doffs}) in pixels, and $B$ is the baseline in millimeters. All three quantities come from the scene's quarter-resolution calibration. The factor 1000 converts millimeters to meters. A one-pixel disparity perturbation has first-order depth effect $fB/[1000(d+o)^2]$. It can therefore have a much larger effect at longer range. Nonfinite and nonpositive disparities carry no valid distance. We retain that invalid mask for display and evaluation.
+
+\subsection{Metric depth before the boundary warp}
+
+\paragraph{Pretrained metric prediction.}
+Figure~\ref{fig:pipe} starts with a single $480\times640$ RGB image. The official \href{https://github.com/lpiccinelli-eth/UniDepth}{\texttt{infer(rgb)}} interface of UniDepthV2 ViT-S estimates its camera representation internally. We preserve the model's image transform, store its predicted depth as float32 meters, and retain the same raw prediction for every downstream comparison. Test ground truth is used for scoring after predictions are fixed.
+
+\paragraph{Global scale.}
+Let $p_i$ and $g_i$ denote a raw prediction and ground truth on a training pixel. We minimize sampled mean absolute relative error over a single positive multiplier $s$. Since $|s p_i-g_i|/g_i=(p_i/g_i)|s-g_i/p_i|$, a weighted median of the ratios $g_i/p_i$ solves the one-dimensional objective. We use 2,048 valid pixels from each of 639 training images. The fitted value, $s=0.938853$, is the same for every test image. Multiplication preserves depth ordering and edge locations. A metric improvement at this stage is evidence about scale bias and supplies no evidence that edges moved.
+
+\paragraph{Frozen recurrent correction.}
+A four-level convolutional encoder--decoder with 390,097 parameters refines log calibrated depth. Its inputs include RGB, coarse log depth, horizontal and vertical gradients, the current correction, and time. Global RGB and log-depth statistics condition the bottleneck. Four recurrent updates can change the depth of an extended surface. This component was trained with depth and gradient supervision on NYU, then frozen before boundary-model training. We use the term \emph{base} for its output $b$. Both this component and the scale separate the final system from the pretrained metric model.
+
+\subsection{Mask-guided boundary transport}
+
+\paragraph{Where a warp may act.}
+A candidate discontinuity is a horizontal or vertical finite difference in $\log b$ of magnitude greater than 0.03. We compute the normal from the gradient of a Gaussian-smoothed log-depth map and propagate the nearest candidate's normal to surrounding pixels. The gate $G$ vanishes outside an eight-pixel band about the candidates and fades near the band's outer edge. The outer eight-pixel image border is protected. We retain support near candidates that have a region boundary within four pixels, with a small Gaussian smoothing of the support. The official \href{https://github.com/facebookresearch/segment-anything}{SAM ViT-B} implementation supplies automatic class-agnostic masks. Smaller accepted masks retain their fine parts before larger masks fill remaining pixels. The scikit-image implementation of SLIC~\cite{scikit} partitions the uncovered background using RGB and raw log depth.
+
+\paragraph{What the model predicts.}
+The velocity network has 119,714 parameters. Its 11 fixed channels contain RGB, log base depth, two depth gradients, the mask boundary, gate, two normal components, and the signed offset toward the nearest mask boundary. The current scalar state and time form two more inputs. Pooling by four gives a $120\times160$ control grid. Let $a$ denote its final scalar field, $U$ bilinear upsampling, and $\mathbf{n}$ the unit normal. The full-resolution sampling offset is
+\begin{equation}
+ \mathbf{u}(x) = 4\,G(x)\,
+    \operatorname{clip}\big(U(a)(x),-1,1\big)\,\mathbf{n}(x).
+ \label{eq:warp}
+\end{equation}
+We sample $b$ bilinearly at $x+\mathbf{u}(x)$. The implementation subtracts the zero-displacement interpolation and adds the original sample to eliminate numerical drift at identity. Pixels with zero gate are copied directly. Moving samples across a local step can change its apparent position. A surface absent from the base cannot be reconstructed by moving those samples.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{profile.pdf}
+\caption{Measured depth along the yellow line in NYU bookstore image 87 (column 402, rows 234--264). Base and final depth differ near the transition around row 248. Their estimates of the far surface remain several meters behind the filled reference. The curves show depth before evaluation clipping.}
+\label{fig:profile}
+\end{figure}
+
+Figure~\ref{fig:profile} shows one measured cross-section. Around the transition, bilinear resampling lowers the predicted depth at row 248 from 5.71 to 4.70 m. A few rows farther into the foreground the two predictions almost coincide. The local correction cannot repair the several-meter distance bias on the far side.
+
+\paragraph{Training the displacement.}
+On training images, an optimizer takes up to 60 projected Adam updates to obtain a target lattice $a^*$ from ground truth. Its objective combines gated relative-depth error, signed gradient disagreement and distance to ground-truth edges. Grid variation, magnitude and a local Jacobian penalty discourage irregular or folding warps. The teacher requires labeled depth only while constructing the target. At test time the network predicts a field from the RGB image and the frozen depth prediction.
+
+We first train direct regression to the target lattice. From that shared initialization, FM samples the linear path $a_t=t\,a^*$ and matches the constant conditional target velocity $a^*$ through
+\begin{equation}
+ \mathcal L_{\mathrm{match}} =
+     \mathbb E_{t}\left[\|v_{\theta}(a_t,t,c)-a^*\|^2_{\mathrm{active}}\right].
+ \label{eq:fm}
+\end{equation}
+The squared error is weighted by active valid support. Twenty percent of time samples are fixed at zero and the rest are uniform. We also integrate the learned velocity from zero, render the resulting depth, and backpropagate the geometric loss. Training uses two Euler steps in the first third of adaptation and four later. Development selection chose one function evaluation and full displacement strength for the primary checkpoint. The deployed prediction is thus deterministic, and yields a direct comparison with a one-pass displacement regressor.
+
+\paragraph{Controls.}
+Starting from the same mask-guided regression checkpoint, \emph{continued regression} directly predicts the teacher again for the same additional 1,500 updates. The \emph{unrolled loss only} control trains through integrated predictions without the FM path-matching term. Extra velocity evaluations make the computational cost per training update different. A separate \emph{without masks} FM model uses a matched mask-free regression initializer and the wider depth-only gate. Removing masks changes the cues and the permitted region of motion. Development selection also chose half strength for the mask-free model versus full strength for the primary model. This comparison therefore measures the performance of each selected configuration.
+
+\section{Evaluation Protocol}
+
+The NYU Depth V2 labeled indoor collection~\cite{nyu} supplies 795 official training images and 654 test images. We split the training partition by scene into 639 images from 199 scenes for fitting and 156 from 50 scenes for development. The scale fit, recurrent model and boundary targets use fitting images. Boundary training uses batches of eight $192\times256$ crops and a 1,500-update regression initialization followed by 1,500 adaptation updates. Learning rates are $10^{-4}$ for initialization and $10^{-5}$ for adaptation. Checkpoint selection uses 24 fixed development images. The final step count $\{1,2,4\}$ and strength $\{0,.25,.5,1\}$ are selected on all 156 development images. The criterion rewards boundary F1 and lower boundary relative error, with limits on allowable degradation of the three global metrics. We reuse the frozen checkpoints for evaluation. Earlier rounds of project development inspected the same official test set, which limits the strength of an out-of-sample claim.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Global metric depth} & \multicolumn{3}{c}{Boundary diagnostics}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & AbsRel $\downarrow$ & RMSE (m) $\downarrow$ & $\delta_1$ (\%) $\uparrow$ & Band AbsRel $\downarrow$ & Canny F1 $\uparrow$ & Jump F1 $\uparrow$\\
+\midrule
+\inputrows{tables/nyu.tex}
+\bottomrule
+\end{tabular}
+\caption{NYU results on the same 654 official test images from the \runDevice{} run. The first three rows add successively a single scale and a full-image correction to the pretrained predictor. Each of the last four starts from that same frozen base. All four learn spatial displacements. The final row is the development-selected primary model (seed 13).}
+\label{tab:nyu}
+\end{table*}
+
+\paragraph{Metric depth.}
+We transpose the NYU MATLAB RGB and filled depth arrays to the original image coordinates and use zero-based sample IDs. Measurements use rows $45{:}471$ and columns $41{:}601$ in Python's half-open indexing. We retain finite ground truth strictly between 0.001 and 10 meters and clip predictions to that interval. For a prediction $p$ and ground truth $g$, we compute per-image mean $|p-g|/g$ (AbsRel), root mean squared metric error (RMSE), and the fraction with $\max(p/g,g/p)<1.25$ ($\delta_1$). Each metric is averaged across images with equal weight. All rows share the split, raw inputs, crop, masks and output resolution. No test scale is fitted.
+
+\paragraph{Boundary agreement.}
+We apply Canny~\cite{canny} separately to prediction and filled ground truth. For each map, valid-crop percentiles 2 and 98 define a linear 8-bit mapping, followed by a $5\times5$ Gaussian ($\sigma=1$) and thresholds 40 and 80. A disk of radius two pixels sets the match tolerance. Precision is the fraction of predicted edge pixels within that distance of a reference edge, and recall reverses the query. F1 is their harmonic mean. A second metric uses hard log-depth jumps above 0.03 and a one-pixel tolerance. We erode the valid mask by four pixels for Canny and two for the jump criterion to reduce crop-border artifacts. Boundary AbsRel averages the usual relative error within three dilation steps of the reference jump pixels. These reference contours derive from filled sensor depth. Tolerance admits nearby edges and the independent intensity normalization largely cancels global scaling.
+
+\paragraph{Stereo and video.}
+For each of the 15 Middlebury trainQ pairs we compute disparity MAE on the overlap of finite positive ground truth and valid predictions, and report the fraction of valid ground-truth pixels covered. We average scenes equally. For video, the official rollercoaster asset contains 70 frames at 24 fps. We use every authentic frame in order. We use the official \href{https://github.com/DepthAnything/Depth-Anything-V2}{DA V2} and \href{https://github.com/DepthAnything/Video-Depth-Anything}{VDA} implementations. Both Small checkpoints receive the same resized RGB frames, and each method uses one fixed color range over the entire clip. Colors indicate relative depth within a method.
+
+\section{Results}
+
+
+
+\subsection{Metric correction and boundary localization}
+
+Table~\ref{tab:nyu} shows a \rawFullGain\% relative reduction in mean AbsRel between raw UniDepthV2 and the complete pipeline. The scale alone takes AbsRel from \rawAR{} to \calAR{}, accounting for \scaleShare\% of the raw-to-final reduction. The recurrent correction brings it to \baseAR{}. The four-pixel warp then brings it to \fullAR{}. This ordering is consistent with the geometry of the approach. Indoor surfaces occupy much of an image, while the warp is deliberately restricted to narrow bands. The Canny score barely changes after multiplication by a scalar, as expected from its percentile-based construction.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.88\textwidth]{paired.pdf}
+\caption{Paired measurements on all 654 NYU images. Points below the diagonal (left) have lower metric error with the full pipeline. The change in Canny F1 (right) isolates the boundary warp by comparing it with the frozen recurrent base. Outer bars collect changes below $-0.06$ or above $+0.06$.}
+\label{fig:pair}
+\end{figure*}
+
+Figure~\ref{fig:pair} gives the distribution behind the means. Relative to the original predictor, \rawBetter{} images improve in AbsRel and \rawWorse{} worsen. Comparing the final warp with the frozen base yields higher Canny F1 on \warpBetter{} images and lower F1 on \warpWorse{} (two ties). The two panels ask different questions. An indoor scene can benefit substantially from global scale correction while an individual boundary shifts in the wrong direction.
+
+\input{controlled}
+\input{qualitative}
+\input{systems}
+
+\section{Conclusion}
+
+Disparity coverage, absolute distance, and the stability of a moving contour measure different properties of a depth system. On NYU, the scale and recurrent correction explain most of the improvement in global accuracy. A learned displacement restricted by region masks further improves aggregate boundary agreement, while a matched direct regressor recovers much of its benefit. The selected warp uses one velocity evaluation. The current evidence offers little reason to increase the number of integration steps for deployment.
+
+A surface absent from the initial prediction lies beyond what a four-pixel resampler can reconstruct. The annotated NYU occlusion contours released with displacement-field refinement~\cite{depthdisplacement} would provide a complementary manual reference for this specific limitation. Future work could test a method that predicts when to abstain, expand the search radius only where reliable evidence supports a larger move, and measure how often those choices repair a visible foreground silhouette. A second RGB-D collection with model selection locked before evaluation would test whether the small boundary gain survives changes in camera, depth filling and indoor layout.
+
+\paragraph{AI assistance.}
+OpenAI Codex~\cite{codex} assisted with experiment planning and execution, evaluation code, figures, report drafting and packaging. The repository includes the recorded prompts and their English descriptions in \texttt{report/AI\_PROMPTS.md}.
+
+\clearpage
+{\small\bibliographystyle{ieeenat_fullname}\bibliography{references,sources-extra}}
+\end{document}

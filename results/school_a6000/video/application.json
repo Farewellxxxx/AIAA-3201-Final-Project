@@ -1,0 +1,7 @@
+{
+  "focus_threshold_relative": 2.6775010347366335,
+  "focus_quantile": 0.85,
+  "transition": 0.8355183219909668,
+  "sigma_pixels": 9,
+  "mean_absolute_rgb_change_0_255": 11.33727810846561
+}
