@@ -32,7 +32,7 @@ def package(public, predictions, video_arrays, output):
     summary = json.loads((public / "nyu/summary.json").read_text())
     if summary["count"] != 654 or not summary["complete_official_test"] or set(summary["methods"]) != set(MODELS):
         raise ValueError("Packaging requires all seven methods on the complete official test set")
-    required = ["nyu/summary.json", "nyu/provenance.json", "nyu/verification.json",
+    required = ["submission_inputs.json", "nyu/summary.json", "nyu/provenance.json", "nyu/verification.json",
                 "stereo/per_scene.csv", "stereo/timing.json", "video/rgb_depth_comparison.mp4",
                 "video/depth_aware_blur_demo.mp4", "figures/nyu_cases.png", "figures/nyu_application.png",
                 "analysis/means.csv", "analysis/paired.csv", "analysis/school_vs_published.csv",
@@ -43,14 +43,19 @@ def package(public, predictions, video_arrays, output):
             raise FileNotFoundError(public / relative)
     files = {p.relative_to(public).as_posix(): p for p in public.rglob("*")
              if p.is_file() and p.suffix.lower() in {".csv", ".json", ".png", ".jpg", ".mp4", ".md"}}
+    inputs = {}
     for method in ("raw", "base", "fm_13"):
         for image_id in CASES:
             name = f"{method}/{image_id:04d}.npy"
-            files["nyu/predictions/" + name] = predictions / name
+            inputs["nyu/predictions/" + name] = predictions / name
     for model in ("dav2", "vda"):
         for suffix in ("npz", "json"):
             name = f"{model}_depths.{suffix}"
-            files["video/" + name] = video_arrays / name
+            inputs["video/" + name] = video_arrays / name
+    expected = json.loads((public / "submission_inputs.json").read_text())["sha256"]
+    if set(inputs) != set(expected):
+        raise ValueError("The release manifest must identify the nine case depths and four video files.")
+    files.update(inputs)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=output.parent, delete=False, suffix=".zip") as f:
         temp = Path(f.name)
@@ -61,9 +66,12 @@ def package(public, predictions, video_arrays, output):
             hashes.append(f"{hashlib.sha256(CONTENTS.encode()).hexdigest()}  README.txt")
             for name, path in sorted(files.items()):
                 content = path.read_bytes()
+                digest = hashlib.sha256(content).hexdigest()
+                if name in inputs and digest != expected[name]:
+                    raise ValueError(f"{name} differs from the run documented by the public tables and videos.")
                 compression = zipfile.ZIP_STORED if path.suffix in {".npz", ".mp4", ".png", ".jpg"} else zipfile.ZIP_DEFLATED
                 archive.writestr(name, content, compress_type=compression)
-                hashes.append(f"{hashlib.sha256(content).hexdigest()}  {name}")
+                hashes.append(f"{digest}  {name}")
             archive.writestr("SHA256SUMS.txt", "\n".join(hashes) + "\n")
         with zipfile.ZipFile(temp) as archive:
             failed = archive.testzip()

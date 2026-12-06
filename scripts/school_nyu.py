@@ -28,8 +28,54 @@ def write_json(path, value):
     temporary.replace(path)
 
 
+def sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(4 * 1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def run_identity(work):
+    data = Path(os.environ.get("NYU_DATA_DIR", ROOT / "data/nyu"))
+    sam = Path(os.environ.get("SAM_WEIGHT", ROOT / "checkpoints/sam_vit_b_01ec64.pth"))
+    files = {"official_split": data / "splits.mat", "labeled_data": data / "nyu_depth_v2_labeled.mat",
+             "split": work / "split.json", "scale": work / "scale_fit.json", "sam": sam,
+             "selection": work / "evaluation/selection_frozen.json",
+             "base": work / "references/base_recurrent_13.pt"}
+    for name in MODELS[3:]:
+        files[name] = work / "models" / f"{name}.pt"
+    for source in sorted((ROOT / "part3/boundary_transport").glob("*.py")):
+        files[f"implementation/{source.name}"] = source
+    return {name: sha256(path) for name, path in files.items()}
+
+
+def shard_fingerprints(dest, ids, raw, labels):
+    """Identify the exact cached inputs, predictions and score files for this shard."""
+    files = {}
+    for i in ids:
+        filename = f"{i:04d}"
+        raw_path = raw / (filename + ".npy")
+        if not raw_path.exists():
+            raw_path = raw_path.with_suffix(".npz")
+        files[f"raw_input/{filename}"] = raw_path
+        files[f"sam_labels/{filename}"] = labels / (filename + ".npz")
+        for name in MODELS:
+            prediction = dest / "predictions" / name / (filename + ".npy")
+            depth = np.load(prediction, mmap_mode="r", allow_pickle=False)
+            if depth.shape != (480, 640) or depth.dtype != np.float32:
+                raise ValueError(f"Invalid saved prediction: {prediction}")
+            files[f"{name}/{filename}"] = prediction
+    for name in MODELS:
+        files[f"scores/{name}"] = dest / f"{name}.csv"
+    files["summary"] = dest / "summary.json"
+    return {name: sha256(path) for name, path in files.items()}
+
+
 def evaluate(output, shard_size):
     work = Path(os.environ.get("PART3_WORK_DIR", ROOT / "outputs/part3"))
+    raw = Path(os.environ.get("PART3_RAW_DIR", ROOT / "outputs/part3_raw"))
+    labels = Path(os.environ.get("PART3_LABELS_DIR", work / "sam_labels"))
     ids = json.loads((work / "split.json").read_text())["test_ids"]
     if len(ids) != 654 or len(set(ids)) != 654 or not set(CASES).issubset(ids):
         raise ValueError("Unexpected NYU test split")
@@ -37,6 +83,13 @@ def evaluate(output, shard_size):
     # Early case backups use the same frozen model. Final CSVs follow official split order.
     ordered = list(CASES) + [i for i in ids if i not in CASES]
     output.mkdir(parents=True, exist_ok=True)
+    identity_file = output / "run_identity.json"
+    identity = run_identity(work)
+    if identity_file.exists() and json.loads(identity_file.read_text()) != identity:
+        raise ValueError("Runtime inputs or scoring code changed. Choose a new output directory.")
+    write_json(identity_file, identity)
+    # A failed retry must leave no run-level completion marker.
+    (output / "summary.json").unlink(missing_ok=True)
     collected = {name: {} for name in MODELS}
     max_difference = 0.0
     for offset in range(0, len(ids), shard_size):
@@ -49,10 +102,20 @@ def evaluate(output, shard_size):
         write_json(id_file, chunk)
         started = time.perf_counter()
         summary_file = dest / "summary.json"
-        if not summary_file.exists():
+        fingerprint_file = dest / "verified_files.json"
+        reusable = False
+        if fingerprint_file.exists() and summary_file.exists():
+            try:
+                reusable = json.loads(fingerprint_file.read_text()) == shard_fingerprints(dest, chunk, raw, labels)
+            except (OSError, ValueError, EOFError):
+                reusable = False
+        if not reusable:
+            summary_file.unlink(missing_ok=True)
+            fingerprint_file.unlink(missing_ok=True)
             subprocess.run([sys.executable, "part3/run.py", "evaluate", "--models", *MODELS,
                             "--ids-file", str(id_file), "--output", str(dest), "--save-predictions"],
                            cwd=ROOT, check=True)
+            write_json(fingerprint_file, shard_fingerprints(dest, chunk, raw, labels))
         report = json.loads(summary_file.read_text())
         if (report["selection_sha256"] != selection or report["count"] != len(chunk)
                 or report["GT_used_for_inference"] or report["source"] != "recurrent"):

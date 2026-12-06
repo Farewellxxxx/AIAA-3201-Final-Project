@@ -8,5 +8,9 @@
   "pairs_zip_sha256": "a1411f283b523541e0d2e8b3a1dd6618974a0e539aea0122490791a041fffc09",
   "ground_truth_zip_sha256": "489b6a4015951a3c865aa54c0f37dcb648b5d0efad8019264e22499cef35ca45",
   "historical_local_mean_mae_px": 1.9861533840497334,
-  "historical_local_mean_valid_coverage": 0.7528514194594025
+  "historical_local_mean_valid_coverage": 0.7528514194594025,
+  "historical_comparison": {
+    "disparity_arrays_elementwise_equal_including_nan_locations": 15,
+    "metric_depth_arrays_elementwise_equal_including_nan_locations": 15
+  }
 }

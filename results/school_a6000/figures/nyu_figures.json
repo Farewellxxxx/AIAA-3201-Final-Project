@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "id": 468,
+      "scene": "study_0001",
+      "crop_xywh": [
+        207,
+        126,
+        144,
+        108
+      ],
+      "metrics": {
+        "raw": {
+          "absrel": 0.5629314333118302,
+          "rmse": 1.429042433757248,
+          "canny_edge_f1": 0.46482920438227765,
+          "hard_edge_f1": 0.41872128780999845
+        },
+        "base": {
+          "absrel": 0.40936149355884927,
+          "rmse": 1.1932181831641087,
+          "canny_edge_f1": 0.46233273972808725,
+          "hard_edge_f1": 0.41738836652890016
+        },
+        "fm_13": {
+          "absrel": 0.4086358356952629,
+          "rmse": 1.1911879552727367,
+          "canny_edge_f1": 0.48005237704108594,
+          "hard_edge_f1": 0.4333483889665023
+        }
+      }
+    },
+    {
+      "id": 516,
+      "scene": "bedroom_0133",
+      "crop_xywh": [
+        294,
+        138,
+        144,
+        108
+      ],
+      "metrics": {
+        "raw": {
+          "absrel": 0.38104225511332457,
+          "rmse": 0.7639823423262866,
+          "canny_edge_f1": 0.33792848677371806,
+          "hard_edge_f1": 0.31951543165310786
+        },
+        "base": {
+          "absrel": 0.3481878383029757,
+          "rmse": 0.6958824286940958,
+          "canny_edge_f1": 0.33398292401942314,
+          "hard_edge_f1": 0.3136070387890296
+        },
+        "fm_13": {
+          "absrel": 0.34776924735414033,
+          "rmse": 0.6949016782216435,
+          "canny_edge_f1": 0.3504725499882571,
+          "hard_edge_f1": 0.32940141004772894
+        }
+      }
+    },
+    {
+      "id": 87,
+      "scene": "bookstore_0001",
+      "crop_xywh": [
+        330,
+        159,
+        144,
+        108
+      ],
+      "metrics": {
+        "raw": {
+          "absrel": 0.399143287987339,
+          "rmse": 1.7272147592003724,
+          "canny_edge_f1": 0.27513006280002894,
+          "hard_edge_f1": 0.41347474465658113
+        },
+        "base": {
+          "absrel": 0.3426941022117589,
+          "rmse": 1.6844127073558355,
+          "canny_edge_f1": 0.2877644534145731,
+          "hard_edge_f1": 0.4283614375450001
+        },
+        "fm_13": {
+          "absrel": 0.33811474042657397,
+          "rmse": 1.6649400249359527,
+          "canny_edge_f1": 0.303235646079231,
+          "hard_edge_f1": 0.4400753291124343
+        }
+      }
+    }
+  ],
+  "application": {
+    "id": 87,
+    "crop_xywh": [
+      120,
+      207,
+      232,
+      174
+    ],
+    "focus_m": 1.5,
+    "ramp_m": 1.5,
+    "gaussian_sigma_px": 6.0,
+    "formula": "alpha = clip((depth_m - focus_m) / ramp_m, 0, 1); output = (1-alpha)*RGB + alpha*Gaussian(RGB).",
+    "comparison": "Raw backbone vs complete supervised pipeline on the same RGB. Fixed absolute distances; no normalization or GT.",
+    "full_frame_mean_abs_alpha_difference": 0.025783713907003403,
+    "crop_mean_abs_alpha_difference": 0.06383422762155533,
+    "crop_mean_alpha": {
+      "raw": 0.3529798984527588,
+      "fm_13": 0.2891596555709839
+    }
+  },
+  "selection": "Three cases retained from the original Part 2 raw-baseline difficult-case analysis (three highest AbsRel from distinct scenes in that earlier run).",
+  "edge_overlay": "Canny per production scoring, GT cyan, predicted amber, exact pixel overlap white. Zooms show undilated contours; formal F1 has a 2 px tolerance.",
+  "depth_display_limits_m": [
+    0,
+    10
+  ]
+}
