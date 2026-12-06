@@ -1,0 +1,77 @@
+{
+  "evaluation": "Independent local pass on school float32 depths and NYU ground truth, using original Part 2 metrics and the released boundary scorer",
+  "official_test_images": 654,
+  "methods": [
+    "raw",
+    "calibrated",
+    "base",
+    "fm_13",
+    "continued_13",
+    "rollout_13",
+    "nosam_fm_13"
+  ],
+  "predictions_verified": 4578,
+  "per_image_values_checked": 27468,
+  "numpy": "1.26.4",
+  "opencv": "4.11.0",
+  "per_method_max_abs_difference": {
+    "raw": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    },
+    "calibrated": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    },
+    "base": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    },
+    "fm_13": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    },
+    "continued_13": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    },
+    "rollout_13": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    },
+    "nosam_fm_13": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    }
+  },
+  "max_abs_difference": 0.0,
+  "rows_follow_official_split_order": true
+}
