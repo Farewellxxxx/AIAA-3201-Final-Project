@@ -10,11 +10,20 @@ from diagnostics import BoundaryMetrics
 
 @torch.no_grad()
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--models',nargs='+',default=['raw','calibrated','base','continued_13','fm_13','rollout_13','nosam_fm_13']);p.add_argument('--source',choices=['recurrent','raw','calibrated'],default='recurrent');p.add_argument('--output');p.add_argument('--limit',type=int,default=0);p.add_argument('--save-predictions',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--models',nargs='+',default=['raw','calibrated','base','continued_13','fm_13','rollout_13','nosam_fm_13']);p.add_argument('--source',choices=['recurrent','raw','calibrated'],default='recurrent');p.add_argument('--output');p.add_argument('--limit',type=int,default=0);p.add_argument('--save-predictions',action='store_true')
+    p.add_argument('--ids-file',type=Path,help='JSON list of distinct official test IDs for a resumable evaluation shard.')
+    args=p.parse_args()
     torch.set_num_threads(4);cv2.setNumThreads(1);torch.backends.cudnn.allow_tf32=False;torch.backends.cuda.matmul.allow_tf32=False
     ids=json.loads((WORK/'split.json').read_text())['test_ids'];selection=WORK/'evaluation/selection_frozen.json';digest=hashlib.sha256(selection.read_bytes()).hexdigest()
     available=json.loads(selection.read_text())['methods']
     if any(n not in available and n not in ['raw','calibrated','base'] for n in args.models):raise ValueError('Unknown method: use raw/calibrated/base or a published model name')
+    if args.ids_file:
+        requested=json.loads(args.ids_file.read_text())
+        if not isinstance(requested,list) or not requested or any(type(i) is not int for i in requested):
+            raise ValueError('Expected a nonempty JSON list of integer test IDs')
+        if len(set(requested))!=len(requested) or not set(requested).issubset(ids):
+            raise ValueError('IDs must be unique and belong to the official test set')
+        ids=requested
     if args.limit:ids=ids[:args.limit]
     out=Path(args.output) if args.output else WORK/'evaluation/reproduced';out.mkdir(parents=True,exist_ok=True)
     learned=[n for n in args.models if n not in ['raw','calibrated','base']]
