@@ -1,7 +1,16 @@
 # AIAA 3201 Final Project — Monocular Metric Depth & Video Consistency
 
-本仓库用于两人的 Project 3 协作，依据 2026-11-02 更新的作业要求。
-**Part 2 复现结果和协作入口已合入 `main`。**
+Wenhan Xu and Yongru Chen study stereo geometry, RGB-only metric depth and video consistency in AIAA 3201 Project 3. The final exploration refines UniDepthV2 boundaries using supervised, SAM-supported displacement. The project includes comparable runs on the school RTX A6000, released refiner weights, per-image scores and a depth-aware blur demonstration.
+
+| Final project material | Entry point |
+|---|---|
+| English CVPR report and editable source | [PDF](report/Project3_Final_Report.pdf) · [LaTeX](report/main.tex) |
+| Same-node reproduction, input sources and evaluation commands | [Reproduction guide](docs/school-reproduction.md) |
+| Seven NYU methods, paired comparisons, efficiency and case figures | [School A6000 results](results/school_a6000) |
+| Stereo geometry and synchronized RGB/depth video | [Stereo](results/school_a6000/stereo) · [70-frame video](results/school_a6000/video/rgb_depth_comparison.mp4) |
+| Controlled application | [Paired metric-depth blur](results/school_a6000/figures/nyu_application.png) · [Video application](results/school_a6000/video/depth_aware_blur_demo.mp4) |
+
+### Experiment history and method details
 
 | 部分 | 负责人 | 当前进度与入口 |
 |---|---|---|
@@ -19,7 +28,7 @@ Part 1 指标、代表性结果图和可复现的 StereoSGBM 入口位于 `resul
 静态条件 Flow Matching 预测有界边界法线位移。主模型为 `fm_13`，开发集选择 NFE=1、强度1。
 Part 3 使用 NYU 训练图训练后处理器，不能称为零样本方法；Part 2 的原始模型复现保持独立。
 
-| Part 3 本轮NYU654图 | AbsRel ↓ | RMSE(m) ↓ | δ1(%) ↑ | 边界F1 ↑ |
+| Part 3 开发阶段 RTX 5060 Ti，NYU 654 图 | AbsRel ↓ | RMSE(m) ↓ | δ1(%) ↑ | 边界F1 ↑ |
 |---|---:|---:|---:|---:|
 | 原始 UniDepthV2 | 0.114530 | 0.398812 | 89.244 | 0.520131 |
 | 冻结基础模型 | 0.098872 | 0.380617 | 90.467 | 0.520901 |

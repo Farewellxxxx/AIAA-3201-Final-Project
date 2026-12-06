@@ -1,0 +1,16 @@
+{
+  "platform": "school Linux compute node, NVIDIA RTX A6000",
+  "python": "3.10.12",
+  "torch": "2.7.1+cu128",
+  "opencv": "4.11.0",
+  "xformers_available": false,
+  "job_start_utc": "2026-12-06T18:06:37Z",
+  "job_end_utc": "2026-12-06T18:07:20Z",
+  "command": "python scripts/video.py --input-size 294 --allow-short-clip",
+  "depth_anything_v2_code_revision": "a561b849ebae10a6f5ef49e26c83cbbcd36c71bf",
+  "video_depth_anything_code_revision": "4f5ae23172ba60fd7bc11ef671cca678842c7072",
+  "depth_anything_v2_checkpoint_sha256": "715fade13be8f229f8a70cc02066f656f2423a59effd0579197bbf57860e1378",
+  "video_depth_anything_checkpoint_sha256": "13379300b739e659f076a59d52e9801bd8d38c541a7e71f73bbca4dcfb013609",
+  "source_sha256": "7268cbecd9806a1e90a416de50dc02e50b4ae01428d5971837cf679dd0c87cb8",
+  "original_timing_conditions": "The original export ran on a shared school GPU. Its timing may overlap the NYU evaluation."
+}

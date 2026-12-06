@@ -35,6 +35,8 @@ def package(public, predictions, video_arrays, output):
     required = ["submission_inputs.json", "nyu/summary.json", "nyu/provenance.json", "nyu/verification.json",
                 "stereo/per_scene.csv", "stereo/timing.json", "video/rgb_depth_comparison.mp4",
                 "video/depth_aware_blur_demo.mp4", "figures/nyu_cases.png", "figures/nyu_application.png",
+                "video/timing_repeat/conditions.json", "video/timing_repeat/dav2_timing.json",
+                "video/timing_repeat/vda_timing.json",
                 "analysis/means.csv", "analysis/paired.csv", "analysis/school_vs_published.csv",
                 "efficiency/timing_summary.json"]
     required += [f"nyu/{method}.csv" for method in MODELS]
