@@ -63,5 +63,9 @@ def main():
         summary[name]={k:float(np.mean([r[k] for r in rr])) for k in rr[0] if k!='id'}
     assert hashlib.sha256(selection.read_bytes()).hexdigest()==digest
     record={'count':len(ids),'complete_official_test':len(ids)==654,'source':args.source,'backbone':'UniDepthV2 ViT-S','selection_sha256':digest,'GT_used_for_inference':False,'max_course_metric_difference':check,'methods':summary}
-    (out/'summary.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record,indent=2))
+    # The shard collector reads this marker while other shards are still running.
+    temporary = out / 'summary.json.tmp'
+    temporary.write_text(json.dumps(record, indent=2) + '\n')
+    temporary.replace(out / 'summary.json')
+    print(json.dumps(record, indent=2))
 if __name__=='__main__':main()

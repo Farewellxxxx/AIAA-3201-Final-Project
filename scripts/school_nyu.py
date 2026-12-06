@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -62,6 +63,13 @@ def evaluate(output, shard_size):
             if [int(row["id"]) for row in rows] != chunk:
                 raise ValueError(f"Missing or misordered {name} predictions in {dest}")
             collected[name].update((int(row["id"]), row) for row in rows)
+            if name in {"raw", "base", "fm_13"}:
+                for image_id in set(chunk).intersection(CASES):
+                    filename = f"{image_id:04d}.npy"
+                    source = dest / "predictions" / name / filename
+                    target = output / "predictions" / name / filename
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
         print(f"VERIFIED {offset+len(chunk)}/{len(ids)}; shard seconds {time.perf_counter()-started:.1f}", flush=True)
     means = {}
     for name, lookup in collected.items():

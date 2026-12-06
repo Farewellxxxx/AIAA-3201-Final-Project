@@ -7,7 +7,9 @@ import argparse
 import csv
 import json
 import math
+import platform
 import re
+import time
 from pathlib import Path
 
 import cv2
@@ -19,6 +21,18 @@ SCENES = [
     "Piano", "PianoL", "Pipes", "Playroom", "Playtable", "PlaytableP",
     "Recycle", "Shelves", "Teddy", "Vintage",
 ]
+
+
+def resolve_middlebury_roots(data_root: Path) -> tuple[Path, Path]:
+    """Accept the downloader's merged layout and separately extracted ZIPs."""
+    pairs = data_root / "MiddEval3-data-Q/MiddEval3/trainingQ"
+    gt = data_root / "MiddEval3-GT0-Q/MiddEval3/trainingQ"
+    if pairs.is_dir() and gt.is_dir():
+        return pairs, gt
+    merged = data_root / "MiddEval3/trainingQ"
+    if merged.is_dir():
+        return merged, merged
+    raise FileNotFoundError(f"Middlebury trainQ extraction not found under {data_root}")
 
 
 def read_pfm(path: Path) -> np.ndarray:
@@ -81,15 +95,22 @@ def main() -> None:
     parser.add_argument("--block-size", type=int, default=5)
     parser.add_argument("--uniqueness-ratio", type=int, default=10)
     parser.add_argument("--speckle-window-size", type=int, default=100)
+    parser.add_argument("--timing-repeats", type=int, default=0,
+                        help="Measure matcher.compute on each warmed stereo pair this many times")
+    parser.add_argument("--threads", type=int, help="Set the number of OpenCV CPU threads")
     args = parser.parse_args()
+    if args.timing_repeats < 0 or (args.threads is not None and args.threads < 1):
+        parser.error("Timing repeats must be nonnegative and threads must be positive")
+    if args.threads is not None:
+        cv2.setNumThreads(args.threads)
 
-    input_root = args.data_root / "MiddEval3-data-Q" / "MiddEval3" / "trainingQ"
-    gt_root = args.data_root / "MiddEval3-GT0-Q" / "MiddEval3" / "trainingQ"
+    input_root, gt_root = resolve_middlebury_roots(args.data_root)
     out = args.output_root
     (out / "predictions").mkdir(parents=True, exist_ok=True)
     (out / "visualizations").mkdir(parents=True, exist_ok=True)
 
     rows = []
+    timing = []
     for scene in SCENES:
         inp = input_root / scene
         gt_dir = gt_root / scene
@@ -128,6 +149,16 @@ def main() -> None:
         right_gray = cv2.cvtColor(right, cv2.COLOR_BGR2GRAY)
         # OpenCV StereoSGBM returns signed fixed-point disparity with 4 fractional bits.
         pred_raw = matcher.compute(left_gray, right_gray).astype(np.float32) / 16.0
+        if args.timing_repeats:
+            # The prediction above warms this matcher on its scene at the native trainQ size.
+            seconds = []
+            for _ in range(args.timing_repeats):
+                start = time.perf_counter()
+                matched = matcher.compute(left_gray, right_gray)
+                seconds.append(time.perf_counter() - start)
+                del matched
+            timing.append({"scene": scene, "height_width": list(left_gray.shape),
+                           "seconds": seconds, "median_seconds": float(np.median(seconds))})
         pred_valid = np.isfinite(pred_raw) & (pred_raw > 0)
         pred_disp = pred_raw.copy()
         pred_disp[~pred_valid] = np.nan
@@ -200,6 +231,23 @@ def main() -> None:
         "mean_valid_prediction_coverage": float(np.mean([r["valid_prediction_coverage"] for r in rows])),
     }
     (out / "metrics.json").write_text(json.dumps(summary, indent=2) + "\n")
+    if timing:
+        cpu_model = platform.processor() or platform.machine()
+        cpuinfo = Path("/proc/cpuinfo")
+        if cpuinfo.is_file():
+            match = re.search(r"(?m)^model name\s*:\s*(.+)$", cpuinfo.read_text())
+            if match:
+                cpu_model = match.group(1).strip()
+        timing_summary = {
+            "method": "OpenCV StereoSGBM", "device": "CPU", "cpu_model": cpu_model,
+            "opencv_version": cv2.__version__, "opencv_threads": cv2.getNumThreads(),
+            "timing_scope": "matcher.compute on a resident grayscale pair after one full warmup for that scene",
+            "input_dtype": "uint8", "output_dtype": "int16 fixed-point disparity",
+            "gpu_memory": None, "repeats_per_scene": args.timing_repeats,
+            "mean_of_scene_medians_seconds": float(np.mean([row["median_seconds"] for row in timing])),
+            "scenes": timing,
+        }
+        (out / "timing.json").write_text(json.dumps(timing_summary, indent=2) + "\n")
     print(f"\nMean MAE on valid overlap: {summary['mean_disparity_mae_px_on_valid_overlap']:.3f}px")
     print(f"Mean valid-prediction coverage: {summary['mean_valid_prediction_coverage']:.3%}")
     print(f"Saved results to {out}")
