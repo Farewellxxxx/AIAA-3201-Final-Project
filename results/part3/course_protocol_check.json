@@ -1,0 +1,146 @@
+{
+  "guided": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "snap": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "reg_13": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "reg_37": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "reg_73": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "continued_13": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "continued_37": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "continued_73": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "fm_13": {
+    "images": 654,
+    "NFE_variants": 3,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "fm_37": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "fm_73": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "rollout_13": {
+    "images": 654,
+    "NFE_variants": 3,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "rollout_37": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "rollout_73": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "nosam_reg_13": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  },
+  "nosam_fm_13": {
+    "images": 654,
+    "NFE_variants": 1,
+    "max_protocol_difference": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0
+    }
+  }
+}

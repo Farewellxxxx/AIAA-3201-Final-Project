@@ -7,11 +7,31 @@
 |---|---|---|
 | Part 1 | **Yongru CHEN** | Middlebury StereoSGBM 指标与代表图已整理；视频帧式 DA V2 基线与 70 帧限制见 [Part 1 报告](docs/part1.md) |
 | Part 2 | **Wenhan XU** | NYU 654 张测试图的米制评估和 VDA 视频复现已完成。见[复现说明](docs/part2.md) |
-| Part 3 | 小组讨论 | [作业 PDF 的 A–F 拓展方向](docs/part3-directions.md) |
+| Part 3 | 小组拓展 | **UniDepthV2 边界感知几何 FM（方向 C）**：代码、轻量权重、654张NYU结果与对照见 [Part 3](docs/part3.md) |
 
 Part 1 指标、代表性结果图和可复现的 StereoSGBM 入口位于 `results/stereo/`
 和 `scripts/stereo_part1.py`。逐帧 DA V2 深度的 NPZ/JSON 按[交接说明](docs/team-handoff.md)
 保存在本地，不提交到 Git；与 Part 2 的 VDA 数组对齐后可生成最终三列视频。
+
+## Part 3：UniDepthV2 边界感知修复
+
+最终方案以 **UniDepthV2 ViT-S** 为主干，在固定尺度校准与冻结四步修复器之后，用 SAM 辅助的
+静态条件 Flow Matching 预测有界边界法线位移。主模型为 `fm_13`，开发集选择 NFE=1、强度1。
+Part 3 使用 NYU 训练图训练后处理器，不能称为零样本方法；Part 2 的原始模型复现保持独立。
+
+| Part 3 本轮NYU654图 | AbsRel ↓ | RMSE(m) ↓ | δ1(%) ↑ | 边界F1 ↑ |
+|---|---:|---:|---:|---:|
+| 原始 UniDepthV2 | 0.114530 | 0.398812 | 89.244 | 0.520131 |
+| 冻结基础模型 | 0.098872 | 0.380617 | 90.467 | 0.520901 |
+| 基础模型＋静态几何FM | 0.098634 | 0.379834 | 90.476 | 0.524418 |
+
+数据与Foundation权重不进入Git；项目训练的轻量修复权重及SHA256随代码提供。
+包含校准、直接回归、无SAM、无FM匹配、三个种子和动态反馈负结果，避免只报告最好数字。
+多步积分和最新动态版没有稳定额外收益；最终保留静态版。
+
+- [方法、可视化、结果与限制](docs/part3.md)
+- [Part 3 环境、推理、训练和评估命令](part3/README.md)
+- [完整逐图结果和统计](results/part3/README.md)
 
 ## Part 2：你要运行的内容
 
