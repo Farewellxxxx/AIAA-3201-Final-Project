@@ -1,0 +1,28 @@
+{
+  "official_images": 654,
+  "scene_count": 215,
+  "min_images_per_scene": 1,
+  "max_images_per_scene": 11,
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261207,
+    "interval": "2.5th and 97.5th percentiles of paired image-weighted mean differences",
+    "unit": "NYU scenes (scene instance string from MAT), sampled uniformly with replacement",
+    "scope": "Sampling uncertainty over test scenes conditional on these fixed trained weights."
+  },
+  "sign": "fm_13 minus control; positive favors full for delta1 and both F1 scores.",
+  "image_counts": "Exact strict comparison on full-precision per-image CSV values; ties counted separately.",
+  "publication_alignment": {
+    "source_directory": "results/part3",
+    "files": {
+      "raw": "transfer_base_raw",
+      "calibrated": "transfer_base_calibrated",
+      "base": "test_base",
+      "continued_13": "selected_continued_13",
+      "rollout_13": "selected_rollout_13",
+      "nosam_fm_13": "selected_nosam_fm_13",
+      "fm_13": "selected_fm_13"
+    },
+    "sign": "school minus published. fm_13_minus_base is the contrast formed within each device run first."
+  }
+}

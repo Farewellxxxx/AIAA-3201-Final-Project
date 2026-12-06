@@ -1,0 +1,88 @@
+{
+  "ids": [
+    8,
+    154,
+    300,
+    461,
+    579,
+    707,
+    822,
+    991,
+    1123,
+    1215,
+    1329,
+    1448
+  ],
+  "warmup_ids": [
+    0,
+    1
+  ],
+  "gpu": "NVIDIA RTX A6000",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "python": "3.10.12",
+  "visible_devices": null,
+  "input_hw": [
+    480,
+    640
+  ],
+  "output_hw": [
+    480,
+    640
+  ],
+  "batch_size": 1,
+  "observed_encoder_input_bchw": {
+    "unidepth_vit": [
+      1,
+      3,
+      490,
+      644
+    ]
+  },
+  "timing_scope": "In-memory RGB through CPU float32 depth, synchronized wall time. Model loading, image decoding, disk I/O and scoring excluded. A fresh process per method.",
+  "precision": "Official UniDepthV2 infer FP16 autocast; SAM generator FP16 autocast; learned refinement FP32 (geometry features round-tripped through FP16); TF32 disabled.",
+  "cache": "Resident weights only; raw depth and segmentation regenerated for each frame when used.",
+  "stage_definitions": {
+    "raw_s": "RGB preprocessing, UniDepthV2 and CPU depth transfer",
+    "sam_slic_partition_s": "SAM mask generation, SLIC fallback and CPU mask partition",
+    "refinement_s": "Calibration, recurrent base, CPU geometry and transport including CPU output"
+  },
+  "metrics": {
+    "total_s": {
+      "median": 0.04586638859473169,
+      "mean": 0.04894841396405051,
+      "p90": 0.06358758085407316,
+      "max": 0.07974607404321432
+    },
+    "raw_s": {
+      "median": 0.04586638859473169,
+      "mean": 0.04894841396405051,
+      "p90": 0.06358758085407316,
+      "max": 0.07974607404321432
+    },
+    "sam_slic_partition_s": {
+      "median": 0.0,
+      "mean": 0.0,
+      "p90": 0.0,
+      "max": 0.0
+    },
+    "refinement_s": {
+      "median": 0.0,
+      "mean": 0.0,
+      "p90": 0.0,
+      "max": 0.0
+    },
+    "peak_allocated_mib": {
+      "median": 485.8369140625,
+      "mean": 485.8369140625,
+      "p90": 485.8369140625,
+      "max": 485.8369140625
+    },
+    "peak_reserved_mib": {
+      "median": 604.0,
+      "mean": 604.0,
+      "p90": 604.0,
+      "max": 604.0
+    }
+  }
+}

@@ -15,6 +15,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ("raw", "calibrated", "base", "fm_13", "continued_13", "rollout_13", "nosam_fm_13")
 CASES = (0, 1, 8, 13, 87, 468, 516)
+# The full-run sensitivity analysis also inspects ID 944 without changing shard order.
+EXPORTED_IDS = set(CASES) | {944}
 
 
 def read_rows(path):
@@ -127,7 +129,7 @@ def evaluate(output, shard_size):
                 raise ValueError(f"Missing or misordered {name} predictions in {dest}")
             collected[name].update((int(row["id"]), row) for row in rows)
             if name in {"raw", "base", "fm_13"}:
-                for image_id in set(chunk).intersection(CASES):
+                for image_id in EXPORTED_IDS.intersection(chunk):
                     filename = f"{image_id:04d}.npy"
                     source = dest / "predictions" / name / filename
                     target = output / "predictions" / name / filename
