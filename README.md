@@ -1,190 +1,198 @@
-# AIAA 3201 Final Project — Monocular Metric Depth & Video Consistency
+# AIAA 3201 Project 3: Monocular Metric Depth Estimation & Video Consistency
 
-Wenhan Xu and Yongru Chen study stereo geometry, RGB-only metric depth and video consistency in AIAA 3201 Project 3. The final exploration refines UniDepthV2 boundaries using supervised, SAM-supported displacement. The project includes comparable runs on the school RTX A6000, released refiner weights, per-image scores and a depth-aware blur demonstration.
+**Authors:** Wenhan Xu, Yongru Chen — The Hong Kong University of Science and Technology (Guangzhou)
 
-| Final project material | Entry point |
+This repository contains the complete, reproducible implementation, trained refinement checkpoints, evaluation suites, and final CVPR report for **AIAA 3201 Project 3**:
+- **Part 1 (Classical Stereo & Frame-Wise Baseline):** Rectified stereo disparity-to-depth geometry via OpenCV `StereoSGBM` on Middlebury Stereo v3 (`trainQ`, 15 pairs) and frame-wise relative depth via Depth Anything V2 Small.
+- **Part 2 (SOTA Reproduction):** Zero-shot RGB-only metric depth via **UniDepthV2 ViT-S** on all 654 official NYU Depth V2 test images (strictly without test-set scale alignment) and offline temporal video depth via **Video Depth Anything Small** on the official rollercoaster clip.
+- **Part 3 (Exploration — Direction C + Controlled Ablations):** Supervised, SAM-supported boundary displacement refinement (4-pixel normal-constrained warp) atop frozen global scale calibration and recurrent depth correction, evaluated against matched controls (continued regression, unrolled-loss-only, and mask-free variants) plus a depth-aware background blur application.
+
+---
+
+## Quick Links
+
+| Deliverable | Path |
 |---|---|
-| English CVPR report and editable source | [PDF](report/Project3_Final_Report.pdf) · [LaTeX](report/main.tex) |
-| Same-node reproduction, input sources and evaluation commands | [Reproduction guide](docs/school-reproduction.md) |
-| Seven NYU methods, paired comparisons, efficiency and case figures | [School A6000 results](results/school_a6000) |
-| Stereo geometry and synchronized RGB/depth video | [Stereo](results/school_a6000/stereo) · [70-frame video](results/school_a6000/video/rgb_depth_comparison.mp4) |
-| Controlled application | [Paired metric-depth blur](results/school_a6000/figures/nyu_application.png) · [Video application](results/school_a6000/video/depth_aware_blur_demo.mp4) |
+| **Final CVPR Report (8 pages + refs)** | [Project3_Final_Report.pdf](report/Project3_Final_Report.pdf) · [LaTeX Source](report/main.tex) |
+| **Unified School RTX A6000 Results** | [results/school_a6000/](results/school_a6000/) |
+| **Full Reproduction Guide (School Node)** | [docs/school-reproduction.md](docs/school-reproduction.md) |
+| **Part 3 Training, Weights & Commands** | [part3/README.md](part3/README.md) · [weights manifest](part3/weights/manifest.json) |
+| **Detailed Part Notes (Archive)** | [Part 1](docs/part1.md) · [Part 2](docs/part2.md) · [Part 3](docs/part3.md) · [Team Handoff](docs/team-handoff.md) |
+| **Third-Party Notices & AI Disclosure** | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [AI_PROMPTS.md](report/AI_PROMPTS.md) |
 
-### Experiment history and method details
+---
 
-| 部分 | 负责人 | 当前进度与入口 |
-|---|---|---|
-| Part 1 | **Yongru CHEN** | Middlebury StereoSGBM 指标与代表图已整理；视频帧式 DA V2 基线与 70 帧限制见 [Part 1 报告](docs/part1.md) |
-| Part 2 | **Wenhan XU** | NYU 654 张测试图的米制评估和 VDA 视频复现已完成。见[复现说明](docs/part2.md) |
-| Part 3 | 小组拓展 | **UniDepthV2 边界感知几何 FM（方向 C）**：代码、轻量权重、654张NYU结果与对照见 [Part 3](docs/part3.md) |
+## Main Results (Unified School RTX A6000 Node)
 
-Part 1 指标、代表性结果图和可复现的 StereoSGBM 入口位于 `results/stereo/`
-和 `scripts/stereo_part1.py`。逐帧 DA V2 深度的 NPZ/JSON 按[交接说明](docs/team-handoff.md)
-保存在本地，不提交到 Git；与 Part 2 的 VDA 数组对齐后可生成最终三列视频。
+All seven static-depth rows share the exact same 654 official NYU Depth V2 test images, raw RGB-only UniDepthV2 ViT-S predictions, crop `[45:471, 41:601]`, valid ground-truth interval `(0.001, 10)` m, prediction clipping `[0.001, 10]` m, equal per-image averaging, and zero test-set scale fitting. Every per-image metric was independently rescored against float32 predictions with maximum discrepancy `0.0` ([verification.json](results/school_a6000/nyu/verification.json)).
 
-## Part 3：UniDepthV2 边界感知修复
+### 1. NYU Depth V2 Metric Accuracy & Boundary Diagnostics (654 Test Images)
 
-最终方案以 **UniDepthV2 ViT-S** 为主干，在固定尺度校准与冻结四步修复器之后，用 SAM 辅助的
-静态条件 Flow Matching 预测有界边界法线位移。主模型为 `fm_13`，开发集选择 NFE=1、强度1。
-Part 3 使用 NYU 训练图训练后处理器，不能称为零样本方法；Part 2 的原始模型复现保持独立。
+| Method | AbsRel ↓ | RMSE (m) ↓ | δ₁ (%) ↑ | Band AbsRel ↓ | Canny F1 ↑ | Jump F1 ↑ |
+|---|---:|---:|---:|---:|---:|---:|
+| Pretrained UniDepthV2 ViT-S (raw, zero-shot) | 0.114544 | 0.39887 | 89.217 | 0.15354 | 0.52022 | 0.47847 |
+| + Global scale (training-only, `s = 0.938853`) | 0.101643 | 0.39639 | 89.630 | 0.13995 | 0.52022 | 0.47847 |
+| + Frozen recurrent correction (`base`) | 0.098892 | 0.38067 | 90.465 | 0.13827 | 0.52075 | 0.48057 |
+| Base + continued displacement regression | 0.098676 | 0.37994 | 90.473 | 0.13667 | 0.52408 | 0.48748 |
+| Base + unrolled loss only | **0.098604** | **0.37987** | 90.470 | **0.13616** | 0.52293 | 0.48675 |
+| Base + FM without masks (`nosam_fm_13`) | 0.098763 | 0.38016 | 90.472 | 0.13732 | 0.52176 | 0.48494 |
+| **Base + mask-guided FM (`fm_13`, primary)** | 0.098653 | 0.37989 | **90.474** | 0.13650 | **0.52411** | **0.48788** |
 
-| Part 3 开发阶段 RTX 5060 Ti，NYU 654 图 | AbsRel ↓ | RMSE(m) ↓ | δ1(%) ↑ | 边界F1 ↑ |
-|---|---:|---:|---:|---:|
-| 原始 UniDepthV2 | 0.114530 | 0.398812 | 89.244 | 0.520131 |
-| 冻结基础模型 | 0.098872 | 0.380617 | 90.467 | 0.520901 |
-| 基础模型＋静态几何FM | 0.098634 | 0.379834 | 90.476 | 0.524418 |
+- **Key Finding:** Training-derived scale calibration accounts for **81.2%** of the raw-to-final AbsRel reduction. Adding the 4-pixel mask-guided warp improves Canny F1 by **+0.00336** over the frozen base (95% scene-bootstrap CI `[+0.00138, +0.00529]`), whereas its margin over matched continued displacement regression is **+0.00003** (`[-0.00108, +0.00087]`), indicating that the spatial warp parameterization and mask support—rather than the FM path-matching objective—drive the boundary gain.
+- **Note on Supervision Scope:** Part 2 evaluates untouched zero-shot UniDepthV2 ViT-S; Part 3 trains lightweight post-processing modules on the NYU training split only (639 fitting / 156 scene-disjoint development images) without fine-tuning any foundation backbone.
 
-数据与Foundation权重不进入Git；项目训练的轻量修复权重及SHA256随代码提供。
-包含校准、直接回归、无SAM、无FM匹配、三个种子和动态反馈负结果，避免只报告最好数字。
-多步积分和最新动态版没有稳定额外收益；最终保留静态版。
+### 2. Middlebury Stereo v3 (`trainQ`, 15 Scenes)
 
-- [方法、可视化、结果与限制](docs/part3.md)
-- [Part 3 环境、推理、训练和评估命令](part3/README.md)
-- [完整逐图结果和统计](results/part3/README.md)
+- **Method:** OpenCV `StereoSGBM` (`5×5` block, `SGBM_3WAY`, `P1=200`, `P2=800`, `uniquenessRatio=10`, `speckleWindowSize=100`, `speckleRange=2`, fixed-point disparity `/ 16`, metric depth `z = f * B / (1000 * (d + doffs))`).
+- **Invalid-prediction rule:** non-finite or `disparity <= 0 px`.
+- **Result:** Mean disparity MAE on valid overlap = **1.986 px**, mean valid ground-truth coverage = **75.285%** ([per_scene.csv](results/school_a6000/stereo/per_scene.csv)).
 
-## Part 2：你要运行的内容
+### 3. Efficiency Summary (RTX A6000 / AMD EPYC 7763)
 
-1. **UniDepthV2 ViT-S**：RGB-only 推理，在官方 NYU 654 张测试图上评估原始米制深度。
-2. **Video Depth Anything Small**：离线 FP16 视频推理，与 Depth Anything V2 Small 的逐帧结果比较。
-3. 记录数值指标、实际输入尺寸、时间、显存和困难案例；比较视频仅做定性分析。
+| Method | Device & Precision | Network Input Size | Time / Image or Frame | Peak GPU Allocated |
+|---|---|---|---:|---:|
+| StereoSGBM (15 pairs) | AMD EPYC 7763 (4 CPU threads) | Native `trainQ` grayscale | 33.4 ms | — |
+| UniDepthV2 ViT-S (raw) | RTX A6000 (FP16 autocast) | `490 × 644` | 45.9 ms | 486 MiB |
+| Full without masks (`nosam_fm_13`) | RTX A6000 (FP16 backbone + FP32 refiner) | `490 × 644` | 185.4 ms | 491 MiB |
+| Full pipeline (`fm_13` + SAM ViT-B + SLIC) | RTX A6000 (FP16 backbones + FP32 refiner) | `490 × 644` + `1024 × 1024` | 1676.0 ms | 2,233 MiB |
+| Depth Anything V2 Small (video) | RTX A6000 (FP16 autocast) | `294 × 518` | 40.6 ms | 226 MiB |
+| Video Depth Anything Small (offline) | RTX A6000 (FP16, 32-frame window) | `294 × 518` | 59.1 ms | 1,259 MiB |
 
-具体解释见 [Part 2 操作与结果说明](docs/part2.md)。
+Full timing scope, percentiles, and hardware metadata are recorded in [efficiency/timing_summary.json](results/school_a6000/efficiency/timing_summary.json), [stereo/timing.json](results/school_a6000/stereo/timing.json), and [video/timing_repeat/](results/school_a6000/video/timing_repeat/).
 
-## 安装与下载
+---
 
-使用 **Python 3.11 或更新版本**；实测为 Python 3.13.11、PyTorch 2.7.1+cu118、
-torchvision 0.22.1、Windows 11、NVIDIA RTX 4050 Laptop 6GB。
-Python 3.11+ 是下载器所用 `hashlib.file_digest` 的要求。
+## Representative Visual Results
+
+### Difficult NYU Depth V2 Cases & Boundary Overlays (IDs 468, 516, 87)
+![Difficult NYU cases and Canny edge overlays](results/school_a6000/figures/nyu_cases.png)
+
+### Controlled Depth-Aware Background Blur (NYU ID 87: Raw vs. Final Metric Depth)
+![Fixed-focus background blur comparison](results/school_a6000/figures/nyu_application.png)
+
+### Synchronized Frame-Wise vs. Video Relative Depth (`davis_rollercoaster.mp4`, Frame 0)
+![RGB, Depth Anything V2 Small, and Video Depth Anything Small](results/school_a6000/video/comparison_000.jpg)
+
+- **Synchronized comparison video (70 frames, 24 fps):** [rgb_depth_comparison.mp4](results/school_a6000/video/rgb_depth_comparison.mp4)
+- **Video depth-aware background blur demo (70 frames, 24 fps):** [depth_aware_blur_demo.mp4](results/school_a6000/video/depth_aware_blur_demo.mp4)
+- **Middlebury stereo failure visuals:** [Jadeplant](results/school_a6000/stereo/visualizations/Jadeplant.jpg) · [Piano](results/school_a6000/stereo/visualizations/Piano.jpg) · [PianoL](results/school_a6000/stereo/visualizations/PianoL.jpg)
+
+> **Video Length Disclosure:** The assignment text refers to the first 100 frames of `davis_rollercoaster.mp4`, whereas the official Video Depth Anything asset contains exactly **70 authentic frames at 24 fps** (SHA-256 `7268cbecd9806a1e90a416de50dc02e50b4ae01428d5971837cf679dd0c87cb8`). We process all 70 real frames without padding or interpolation. Both models use the same resized RGB frames, the same colormap, and independent **fixed clip-wide normalization**; outputs represent relative depth rather than a shared metric scale.
+
+---
+
+## Dependencies, Data Preparation & Model Weights
+
+### 1. Environment Setup
+
+- **Parts 1 & 2 (Python 3.11+ required for `scripts/download.py`):**
+  ```bash
+  git clone https://github.com/Farewellxxxx/AIAA-3201-Final-Project.git
+  cd AIAA-3201-Final-Project
+  python -m venv .venv
+  # Linux/macOS: source .venv/bin/activate
+  # Windows PowerShell: .venv\Scripts\Activate.ps1
+  python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+  python -m pip install -r requirements.txt
+  ```
+- **Part 3 Environment (CUDA required; tested on Linux, Python 3.10.12, PyTorch 2.7.1+cu128):**
+  ```bash
+  python3.10 -m venv .venv-part3
+  source .venv-part3/bin/activate
+  python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+  python -m pip install -r part3/requirements.txt
+  ```
+
+### 2. Datasets & External Pretrained Weights
+
+Large datasets, third-party repositories, and upstream foundation checkpoints are excluded from Git and pinned with exact revisions and SHA-256 digests in [`resources.lock.json`](resources.lock.json):
 
 ```bash
-git clone https://github.com/Farewellxxxx/AIAA-3201-Final-Project.git
-cd AIAA-3201-Final-Project
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# Linux/macOS: source .venv/bin/activate
-python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu118
-python -m pip install -r requirements.txt
+# Download Middlebury trainQ, NYU labeled MAT + splits, pinned official repos,
+# and Small checkpoints for Depth Anything V2, Video Depth Anything, and UniDepthV2
 python scripts/download.py --group all
+
+# Additional Part 3 dependency: Segment Anything (SAM ViT-B)
+git clone https://github.com/facebookresearch/segment-anything.git third_party/segment-anything
+git -C third_party/segment-anything checkout dca509fe793f601edb92606367a655c15ac00fdf
+curl -L https://dl.fbaipublicfiles.com/segment_anything/sam_vit_b_01ec64.pth -o checkpoints/sam_vit_b_01ec64.pth
 ```
 
-下载器获取官方代码、Small 权重、NYU labeled MAT（约 2.8GB）、官方划分和
-Middlebury trainQ 输入。代码 commit、模型 revision、下载校验值固定在
-[`resources.lock.json`](resources.lock.json)。不需要 NYU raw video collection。
-为下载、依赖和本地预测预留约 8GB 空间。
+### 3. Released Project Checkpoints
 
-下载的数据、模型、第三方源码和 `.npy/.npz` 缓存不会进入 Git。
-不需要可选的 xFormers、Triton 或 UniDepth KNN 训练扩展；该推理配置使用官方 fallback。
+Lightweight refinement checkpoints trained on NYU (`base_recurrent_13.pt`, `reg_{13,37,73}.pt`, `continued_{13,37,73}.pt`, `fm_{13,37,73}.pt`, `rollout_{13,37,73}.pt`, `nosam_reg_13.pt`, `nosam_fm_13.pt`) are committed under [`part3/weights/`](part3/weights/) with SHA-256 verification in [`part3/weights/manifest.json`](part3/weights/manifest.json) and frozen splits/hyperparameters in [`part3/assets/`](part3/assets/).
 
-## 复现命令
+---
 
-从仓库根目录运行。Part 2 只需测试集预测，不需要运行训练集或尺度校准。
+## Training & Evaluation Commands
 
+Run all commands from the repository root.
+
+### Verification Tests
 ```bash
 python -m unittest discover -s tests -v
-python scripts/nyu.py --demo
+python part3/run.py init
+python part3/run.py check
+```
+
+### Part 1 & Part 2: Stereo, Zero-Shot Metric Depth, and Video Comparison
+```bash
+# Part 1: Middlebury StereoSGBM (15 trainQ pairs + CPU timing)
+python scripts/stereo_part1.py --data-root data/middlebury --output-root results/stereo --threads 4 --timing-repeats 5
+
+# Part 2: Zero-shot UniDepthV2 ViT-S on NYU 654 test images (no scale alignment)
 python scripts/nyu.py --split test
 python scripts/evaluate_baseline.py
-python scripts/figures_part2.py
+
+# Part 1 & 2: Frame-wise DA V2 Small vs. offline VDA Small + video blur demo
 python scripts/video.py --input-size 294 --allow-short-clip
 ```
 
-`nyu.py` 校验设置与权重后复用已有预测；`evaluate_baseline.py` 固定 scale=1，
-要求完整覆盖 654 张测试图，输出到 `results/nyu/baseline/`。
-`video.py` 同时产生逐帧基线、视频模型对比和一个已有的背景虚化演示；
-应用演示不改变深度模型，也不作为 Part 3 改进结论。
-
-Yongru 的 Part 1 几何练习可独立运行：
-
+### Part 3: Full 7-Method Evaluation, Paired Analysis, Figures & Timing (School A6000 Protocol)
 ```bash
-python scripts/stereo.py
+export NYU_DATA_DIR="${NYU_DATA_DIR:-$PWD/data/nyu}"
+python part3/predict_unidepth.py --split test
+python scripts/school_nyu.py --output outputs/school_final/nyu
+python scripts/analyze_nyu_pairs.py --data "$NYU_DATA_DIR" --scores outputs/school_final/nyu --output outputs/school_final/analysis
+python scripts/check_school_nyu.py --data "$NYU_DATA_DIR" --scores outputs/school_final/nyu --predictions outputs/school_final/nyu --output outputs/school_final/nyu/verification.json
+python scripts/figure_nyu_cases.py --data "$NYU_DATA_DIR" --scores outputs/school_final/nyu --predictions outputs/school_final/nyu/predictions --output outputs/school_final/figures
+python scripts/benchmark_nyu_pipeline.py --output outputs/school_final/efficiency
 ```
 
-两种视频模型的实际输入均为 **294×518**，输出为 **360×640**。
-若更改设置，请使用独立结果目录或先备份旧输出，不能混用不同设置的缓存。
-默认 video 参数为 518；本机显存配置的复现命令明确使用 294。
-
-## 用已有深度合成视频
-
-两份深度 NPZ 及对应 JSON 齐备时，从仓库根目录运行下面的命令。
-合成在 CPU 上完成，输出到 `tmp/`。输入格式和旧缓存用法见[交接说明](docs/team-handoff.md#视频文件约定)。
-
+### Part 3: Retraining Refinement Modules from Scratch (NYU Training Split Only)
 ```bash
-python scripts/compose_video.py --source third_party/Video-Depth-Anything/assets/example_videos/davis_rollercoaster.mp4 --dav2 results/video/dav2_depths.npz --vda results/video/vda_depths.npz --output tmp/rgb_depth_comparison.mp4
+export PART3_WORK_DIR="$PWD/outputs/part3_retrain"
+python part3/predict_unidepth.py --split all
+python part3/run.py init
+python part3/run.py prepare          # RGB + raw UniDepth + SAM/SLIC geometry only
+python part3/run.py teacher train    # Optimization of training target lattices a*
+python part3/run.py train --updates 1500
+python part3/run.py select           # Freeze step count & strength on 156 dev images
+python part3/run.py evaluate --save-predictions
+# Optional: retrain the frozen recurrent base corrector
+python part3/run.py base-train --steps 3000
 ```
 
-## 已记录的原始复现结果
+See [`docs/school-reproduction.md`](docs/school-reproduction.md) for rebuilding the LaTeX PDF and packaging `depth_results.zip`, and [`part3/README.md`](part3/README.md) for single-image inference (`python part3/run.py infer ...`) and optional dynamic-feedback controls.
 
-| 模型与测试集 | AbsRel ↓ | RMSE (m) ↓ | δ₁ ↑ |
-|---|---:|---:|---:|
-| UniDepthV2 ViT-S，NYU 全部 654 张测试图，scale=1 | 0.11454 | 0.39883 | 0.89232 |
+---
 
-| 模型 | 实际网络输入 | 时间/图像或源帧 | 峰值 allocated GPU memory |
-|---|---|---:|---:|
-| UniDepthV2 ViT-S | 490×644 | 45.82 ms | 508.5 MB |
-| Depth Anything V2 Small | 294×518 | 36.62 ms | 235.5 MB |
-| Video Depth Anything Small | 294×518（窗口 32 帧） | 47.54 ms | 1319.3 MB |
-
-NYU 时间为 **654 张测试图的均值**，不混入训练图。视频时间为官方离线推理总时间
-除以 70 个真实源帧；排除模型加载、warm-up 和可视化，CUDA 同步后计时。
-峰值是 PyTorch allocated memory，不含全部驱动/显示占用。结果不是论文原始分数的复刻声明。
-
-### 原始米制深度困难案例
-
-![NYU test RGB, filled GT, raw UniDepthV2 depth and relative error](results/nyu/baseline/difficult_cases.jpg)
-
-### 相同视频帧的比较
-
-![RGB, Depth Anything V2 Small and Video Depth Anything Small](results/video/comparison_000.jpg)
-
-- [RGB / 两种模型深度对比视频](results/video/rgb_depth_comparison.mp4)
-- [已有的背景虚化演示视频](results/video/depth_aware_blur_demo.mp4)
-
-## 官方视频长度差异
-
-作业写 first 100 frames，但指定仓库中的 `davis_rollercoaster.mp4` 实际只有
-**70 帧、24 FPS**。这里处理全部 70 个真实帧，没有重复、插值或补帧。
-两种模型用完全相同的帧、同一个调色板和各自固定的整段归一化范围。
-颜色表示 **relative depth**，不是可横向比较的米制距离。
-
-没有 `--allow-short-clip` 时，程序会拒绝不足 100 帧的源文件。
-学校节点的两种视频方法都使用了这 70 张原始帧。终稿与视频说明已注明源文件长度。
-源视频 SHA256：`7268cbecd9806a1e90a416de50dc02e50b4ae01428d5971837cf679dd0c87cb8`。
-
-## 评估协议与目录
-
-- NYU：`images[i].transpose(2,1,0)`；filled `depths[i].T`，单位为米。
-- MATLAB split ID 减 1；795 张训练图、654 张测试图互不重叠。
-- 输出 480×640；crop `[45:471,41:601]`；有效 GT 严格位于 `(0.001,10)` 米。
-- 预测裁剪到 `[0.001,10]`；先逐图计算 AbsRel、RMSE、δ₁，再对 654 张图等权平均。
-- 无任何 test GT scale alignment；非有限预测直接报错。
-- Stereo：OpenCV disparity /16；`z_m=focal_px*baseline_mm/(disparity+doffs)/1000`。
+## Repository Layout
 
 ```text
-depth_project/           几何、掩膜、指标与数据读取
-scripts/nyu.py           官方 UniDepthV2 RGB-only 推理
-scripts/evaluate_baseline.py  Part 2 原始尺度评估
-scripts/video.py         DA V2 / VDA 同帧比较
-scripts/compose_video.py 合成已有两套视频深度
-scripts/stereo.py        Part 1 共享参考实现
-tests/                  协议与复现检查
-results/nyu/baseline/    原始测试指标、逐图 CSV 与困难案例
-results/video/           对比视频、截图、配置与计时记录
-docs/part2.md            当前阶段的操作和分析说明
-docs/team-handoff.md     Part 1 目录、视频交接格式和合成命令
-docs/part3-directions.md  作业的六个拓展方向
+depth_project/          Shared protocol, evaluation masks, NYU/stereo I/O, video rendering
+part3/                  Boundary transport model, base refiner, training/eval CLI, released weights
+scripts/                Download, stereo, video, NYU sharded evaluation, paired stats, packaging
+report/                 CVPR LaTeX source (main.tex), generated tables/figures, Project3_Final_Report.pdf
+results/school_a6000/   Authoritative unified RTX A6000 results (NYU, stereo, video, timing, figures)
+results/                Earlier local development records (part3 RTX 5060 Ti, part1/2 RTX 4050)
+docs/                   Reproduction guide, per-part technical notes, bibliography
+tests/                  Protocol, reproducibility, and sharded-resume unit tests
 ```
 
-完整原始深度由脚本生成到 `results/nyu/predictions/` 和 `results/video/*.npz`，
-学校同轮的七组逐图结果、图表、视频和运行配置保存在 [学校节点结果目录](results/school_a6000)。
-英文终稿见本页顶部。课程提交包 `depth_results.zip` 的打包命令见[复现说明](docs/school-reproduction.md)。
+---
 
-## 来源与引用
+## References & Licenses
 
-- [UniDepth / UniDepthV2](https://github.com/lpiccinelli-eth/UniDepth)
-- [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2)
-- [Video Depth Anything](https://github.com/DepthAnything/Video-Depth-Anything)
-- [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html)
-- [Middlebury Stereo v3](https://vision.middlebury.edu/stereo/submit3/)
-
-学术条目见 [references.bib](docs/references.bib)，第三方来源说明见
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。官方源码、数据和预训练权重遵循各自许可。
+- Upstream models and datasets: [UniDepth / UniDepthV2](https://github.com/lpiccinelli-eth/UniDepth), [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2), [Video Depth Anything](https://github.com/DepthAnything/Video-Depth-Anything), [Segment Anything (SAM)](https://github.com/facebookresearch/segment-anything), [NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2.html), and [Middlebury Stereo v3](https://vision.middlebury.edu/stereo/submit3/).
+- Complete BibTeX entries are in [`docs/references.bib`](docs/references.bib); third-party source attributions and licenses are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

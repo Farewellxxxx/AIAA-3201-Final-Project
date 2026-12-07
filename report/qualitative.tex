@@ -1,33 +1,31 @@
 \subsection{Where depth remains difficult}
 
-
-
 \paragraph{Ambiguous appearance (study, ID 468).}
-A bright doorway-like structure occupies the back of the room. The filled depth contains large transitions where neighboring RGB regions have similar appearance. Raw AbsRel is \StudyRaw, the base yields \StudyBase, and the final prediction yields \StudyFinal. In the crop, the interior divisions of the doorway remain present in the reference alone. Correcting a nearby vertical edge leaves this large missing transition intact. The appearance in this single view is insufficient to identify the material as reflective with certainty.
+At the back of the study sits a brightly lit doorway-like opening where the filled ground truth exhibits sharp depth jumps across visually uniform RGB regions. AbsRel drops from \StudyRaw{} (raw) to \StudyBase{} (base) and \StudyFinal{} (final), yet the inset reveals that the interior doorway divisions appear only in the reference depth. Shifting a single adjacent vertical contour leaves this large omitted transition unresolved, and the monocular view alone cannot conclusively determine whether the surface is reflective.
 
-\paragraph{Thin furniture and contrast (bedroom, ID 516).}
-A bright window and curtains lie behind dark furniture. Some narrow structures next to the bright region are poorly represented in the coarse depth. The upper edge of the chair aligns slightly better after the warp, while its slender supports are still missing. AbsRel moves from \BedroomRaw{} for the raw prediction to \BedroomBase{} for the base and \BedroomFinal{} after the warp. A short normal warp has little leverage over missing geometry or an incorrect room-scale surface.
+\paragraph{Thin furniture and high contrast (bedroom, ID 516).}
+Dark furniture sits directly in front of a strongly backlit window and curtains, causing narrow foreground elements to wash out in the coarse depth prediction. Although the warp slightly refines the chair's upper contour, its slender support legs remain absent. AbsRel progresses from \BedroomRaw{} (raw) to \BedroomBase{} (base) and \BedroomFinal{} (final), underscoring that a four-pixel normal warp cannot recover missing thin geometry or correct room-scale depth bias.
 
 \paragraph{Repeated edges (bookstore, ID 87).}
-Rows of books, shelving, signs and people create many visible color boundaries at similar depths. Depth behind the foreground table has an abrupt change in the filled sensor map. A segmentation contour can follow a sign or printed cover even when it has no corresponding depth step. The full method improves AbsRel from \BooksBase{} at the base to \BooksFinal{}, but the overall error remains high. These three cases were retained from the earlier baseline analysis as the three highest raw AbsRel examples from distinct scenes. They do not estimate the proportion of failures in each category.
+Dense rows of book spines, shelving, signs, and shoppers produce abundant photometric edges at nearly identical physical distances, while the ground-truth sensor map drops sharply behind the foreground display table. Class-agnostic segmentation contours readily latch onto printed covers or signage lacking any real depth discontinuity. Although the full pipeline trims AbsRel from \BooksBase{} (base) to \BooksFinal{}, substantial error persists. These three examples were retained from the initial baseline analysis as the highest raw-AbsRel failures from distinct scenes and serve as qualitative diagnostics rather than category prevalence estimates.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{../results/school_a6000/figures/nyu_application.png}
-\caption{Fixed-focus background blur, school A6000 results for ID 87. The input RGB image is at left. The same renderer uses raw depth in the center and final depth at right. The lower row enlarges the outlined tabletop region.}
+\caption{Controlled depth-aware background blur on NYU bookstore ID 87 (school A6000). Using identical blur parameters, the renderer takes raw UniDepthV2 depth (center) versus final refined depth (right), with the lower row magnifying the outlined foreground tabletop.}
 \label{fig:app}
 \end{figure}
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{stereo.jpg}
-\caption{StereoSGBM predictions on Jadeplant and PianoL (school CPU). Panels show the left view, estimated disparity, and rejected pixels in red. The unit for disparity is a quarter-resolution pixel.}
+\caption{OpenCV StereoSGBM outputs on Middlebury \texttt{Jadeplant} and \texttt{PianoL} (school CPU), displaying the left RGB view, estimated quarter-resolution disparity, and rejected invalid pixels in red.}
 \label{fig:stereo}
 \end{figure}
 
 \begin{figure*}[t]
 \centering\includegraphics[width=.92\textwidth]{video.jpg}
-\caption{Orange rail near the left edge at frames 23--26. Each small panel uses the same image coordinates. The image-only DA V2 estimate darkens briefly at frame 24, while the offline VDA estimate varies less across this interval. Both color ranges are fixed over all 70 frames and each belongs to its own model.}
+\caption{Temporal stability along the left-edge orange rail across frames 23--26 of \texttt{davis\_rollercoaster.mp4}. All crops share identical image coordinates. Frame-wise DA V2 dips noticeably at frame 24, whereas offline VDA maintains smoother depth consistency across the sequence; each model uses its own fixed clip-wide color range over all 70 frames.}
 \label{fig:video}
 \end{figure*}
 
 \paragraph{Depth-aware background blur.}
-We blend RGB with a Gaussian-blurred copy ($\sigma=6$ pixels) using $\alpha=\operatorname{clip}((d-1.5\,\mathrm{m})/1.5\,\mathrm{m},0,1)$. In the crop of Fig.~\ref{fig:app}, mean blur weight falls from 0.353 with raw depth to 0.289 with final depth. Both renderings defocus the distant shelves, while the final-depth version retains slightly more detail on the foreground books. This comparison includes the scale and recurrent correction as well as the warp. NYU supplies no target blur rendering or perceptual judgment.
+To illustrate downstream impact, we composite the input RGB image with a Gaussian-blurred copy ($\sigma=6$ pixels) using a linear metric focus ramp $\alpha=\operatorname{clip}((d-1.5\,\mathrm{m})/1.5\,\mathrm{m},0,1)$. Inside the magnified tabletop crop of Fig.~\ref{fig:app}, mean blur weight drops from 0.353 under raw depth to 0.289 under final depth: both outputs smoothly defocus the distant shelving, while the refined depth preserves crisper detail across the foreground book stacks. Note that this gain reflects the combined effect of scale calibration, recurrent refinement, and boundary warping; NYU itself supplies no ground-truth bokeh target.

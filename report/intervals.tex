@@ -7,8 +7,8 @@ Control & $\Delta$F1 & 95\% interval\\
 \inputrows{tables/intervals.tex}
 \bottomrule
 \end{tabular}
-\caption{School A6000 Canny F1, final model minus control. We resample \scenesCount{} whole NYU scenes with replacement \nResamples{} times, preserving pairs within each scene and weighting each sampled image equally. The intervals condition on the fixed checkpoints.}
+\caption{Paired Canny F1 differences (primary model minus control) on the school A6000 run. We cluster-bootstrap \scenesCount{} whole NYU test scenes with replacement \nResamples{} times, preserving intra-scene pairs and weighting sampled images equally, conditioned on the frozen checkpoints.}
 \label{tab:pairs}
 \end{table}
 
-Table~\ref{tab:pairs} places the small mean differences in the context of scene sampling. The protected region occupies \protectedPct\% of valid pixels on average. Within the active region the mean displacement magnitude is only \activeMove{} pixels. The average distance from a predicted Canny edge to the nearest reference edge changes by \localizationDelta{} px relative to the frozen base, while the reverse distance changes by \completenessDelta{} px (distances capped at 10 px). The forward distance measures the position of the retained edges, and the reverse distance measures coverage of the reference.
+Table~\ref{tab:pairs} contextualizes these modest mean shifts against scene-level sampling uncertainty. On average, the zero-gate protected region covers \protectedPct\% of valid pixels, and within the active band the mean predicted displacement is only \activeMove{} pixels. Relative to the frozen base, the mean distance from predicted Canny edges to the nearest reference edge improves by \localizationDelta{} px (tighter localization of retained edges), while the reverse distance shifts by \completenessDelta{} px (slightly lower reference coverage, distances capped at 10 px).
