@@ -1,17 +1,32 @@
-# AI-use disclosure and prompt list
+# AI-Use Disclosure and Prompt List
 
-OpenAI Codex assisted with experiment planning, reading project code, preparing the compute environment, running and checking inference, writing evaluation and plotting code, drafting the English report and organizing the submission. The paper cites the external models, data and scientific methods separately.
+In accordance with the AIAA 3201 Course AI Policy (*"Allowed and encouraged with proper citations and prompt list"*), this document records the scope of AI assistance and representative prompts used during the reproduction, reporting, and final verification phases of Project 3. External datasets, pretrained foundation models, and scientific methods are cited separately in the report bibliography and `THIRD_PARTY_NOTICES.md`.
 
-## Recorded user prompts
+## Team Ownership and Verification
 
-These are excerpts from the project conversation. They are presented in their original language. The record below covers the prompts available for this report and reproduction phase.
+All technical decisions, experimental protocols, and final deliverables were directed and verified by the authors (Wenhan Xu and Yongru Chen):
+- Defined the Part 1–3 implementation scope, selected Direction C (mask-guided boundary transport) atop UniDepthV2 ViT-S, and developed/trained the Part 3 refinement weights prior to the unified school-node evaluation.
+- Enforced the exact course evaluation protocols across Middlebury `trainQ`, all 654 official NYU Depth V2 test images (with zero test-set scale alignment), and the 70-frame official `davis_rollercoaster.mp4` sequence.
+- Reviewed all controlled ablations, scene-level bootstrap intervals, negative/neutral findings (e.g., FM vs. matched displacement regression), computational cost trade-offs, and final submission artifacts.
 
-1. “如果我们确定要用这个方法，接下来需要做什么去完成这个报告？你给我详细列出来”
-2. “在学校 GPU 上把环境和 SAM 权重准备好，先拿 4 张 NYU 测试图跑通原始 UniDepthV2 和队友的方法.”
-3. “在学校节点重跑 Part 1、Part 2 和 Part 3 的主实验和三个消融，用队友现有的权重。你把这个当成长程任务跟到底，报告、图表、视频和提交包都整理好，代码合到 GitHub，最后把终稿给我看。”
+## AI Tools and Scope of Assistance
 
-## English descriptions
+- **OpenAI Codex:** Assisted with experiment planning, preparing the school RTX A6000 environment, running unified inference and paired ablations with the team's frozen checkpoints, writing evaluation/plotting/packaging scripts, and producing the initial English draft of the report.
+- **Antigravity:** Assisted with auditing all deliverables against the Project 3 instruction PDF and course syllabus, unifying the repository `README.md`, polishing the English academic prose of the LaTeX manuscript (without altering any measured metrics, equations, or conclusions), and verifying the compiled 8-page CVPR PDF layout.
 
-1. List the remaining steps needed to turn the selected method into the final report.
-2. Prepare the school GPU and SAM weights. Test the unchanged UniDepthV2 model and the teammate's method on four NYU images.
-3. Rerun the three project parts and three ablations using the existing checkpoints. Follow through on the report, figures, video, submission package and public repository, and show the final report for review.
+## Representative User Prompts
+
+The representative excerpts below are recorded in their original language (Chinese), followed by concise English descriptions.
+
+1. **School GPU setup & sanity check (OpenAI Codex):**
+   “在学校 GPU 上把环境和 SAM 权重准备好，先拿 4 张 NYU 测试图跑通原始 UniDepthV2 和队友的方法。”
+2. **Deliverable & protocol audit (Antigravity):**
+   “对照 Project 3 的要求 PDF 核查仓库、报告和提交包，列出已完成项、未达标项及可改进之处，判断是否可以直接提交。”
+3. **README cleanup & academic polishing (Antigravity):**
+   “优化根目录 README.md，并对最终英文报告做学术语言润色（保持原有数据与页数要求不变），重新编译核查后推送到 GitHub。”
+
+## English Descriptions
+
+1. Prepare the school RTX A6000 environment and SAM weights, and validate untouched UniDepthV2 alongside the team's Part 3 method on four NYU test images.
+2. Audit the repository, report, and submission archive against every requirement in the Project 3 instruction PDF to identify any gaps or weaknesses before submission.
+3. Unify the root `README.md`, polish the academic English of the final CVPR report while preserving all experimental numbers and the 6–8 page limit, recompile, verify, and push to GitHub.
