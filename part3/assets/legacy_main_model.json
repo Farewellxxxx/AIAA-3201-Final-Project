@@ -1,0 +1,26 @@
+{
+  "part": 3,
+  "direction": "C",
+  "backbone": "lpiccinelli/unidepth-v2-vits14",
+  "pipeline": [
+    "raw UniDepthV2",
+    "training-only global scale",
+    "frozen recurrent_13:4steps,alpha1",
+    "SAM-supported static geometric FM:fm_13"
+  ],
+  "head": "fm_13.pt",
+  "head_sha256": "c816493a45e1a25818a78ff3703ba56cce07262c66a71f042eaa486d5714b619",
+  "base": "base_recurrent_13.pt",
+  "scale": 0.9388526159048554,
+  "steps": 1,
+  "alpha": 1.0,
+  "input_shape": [
+    480,
+    640
+  ],
+  "parameter_count_boundary_head": 119714,
+  "source_code_commit_unidepth": "8d8cfe4c7ee15297099983607febf0d4f32eb3d6",
+  "source_code_commit_sam": "dca509fe793f601edb92606367a655c15ac00fdf",
+  "SAM_weight_sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
+  "scope": "Supervised NYU postprocessing. Main model is static; dynamic feedback is a negative-result ablation. No GRPO or DepthFM checkpoint."
+}

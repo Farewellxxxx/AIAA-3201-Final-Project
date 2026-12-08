@@ -1,0 +1,31 @@
+{
+  "baseline": "original fm_13, frozen recurrent4, onlineSAM+SLIC+CPUgeometry",
+  "variants": [
+    "distilledSAM +CPUdepthgeometry",
+    "distilledSAM +GPUdepthgeometry",
+    "distilledSAM +single-step direct-depth regressor +GPUgeometry"
+  ],
+  "student_parameters": 118739,
+  "student_teacher": "cached GT-free SAM boundary, gate/full-band support and nearest-SAM normal offset; train639 only",
+  "student_updates": 3000,
+  "student_lr": 0.0003,
+  "student_seed": 13,
+  "student_frozen_and_shared": true,
+  "head_updates": 1500,
+  "head_lr": 1e-05,
+  "head_seeds": [
+    13,
+    37,
+    73
+  ],
+  "head_initialization": "same original fm seed for both four/single branches",
+  "head_final_NFE": 1,
+  "single_base": "existing selected reg_13, one pass, fixed weights; no new base training",
+  "single_teacher": "same60step projectedGTwarp optimization, train639 only",
+  "GPU_geometry": "exact row-nearest then17-row boundedEuclidean search inside8px, lowx/lowy tie preference; outside-band normals zero in bothCPU/GPU",
+  "GPU_context": "mean/std/quantiles and all refinement tensors remain onGPU; output transferred once",
+  "selection": "24fixeddev checkpoint panel,156dev alpha0/.25/.5/1, same boundary cost and depth guards",
+  "evaluation": "654test, original global protocol, scene bootstrap; prior test repeatedly inspected, exploratory",
+  "performance": "same localGPU, RGB-to-depth, includes UniDepth/SAM/geometry as used; no cached mask during primary benchmark",
+  "edge_comparison": "CPU/GPU both use |d1-d2|>expm1(.03)*min(d1,d2), mathematically equivalent to absolute log jump>.03; original baseline unchanged"
+}

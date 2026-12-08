@@ -1,0 +1,146 @@
+{
+  "method": "original",
+  "GPU": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "input": [
+    480,
+    640
+  ],
+  "parameters": {
+    "UniDepthV2": 34184323,
+    "base": 390097,
+    "head": 119714,
+    "student": 0,
+    "SAM": 93735472
+  },
+  "total_parameters": 128429606,
+  "rows": [
+    {
+      "id": 8,
+      "total_seconds": 0.6823864444158971,
+      "backbone_seconds": 0.019100051373243332,
+      "SAM_SLIC_seconds": 0.5800385652109981,
+      "post_seconds": 0.6632863930426538,
+      "non_SAM_post_seconds": 0.08324782783165574,
+      "peak_allocated_MiB": 2236.2080078125
+    },
+    {
+      "id": 154,
+      "total_seconds": 0.6665654461830854,
+      "backbone_seconds": 0.019079967867583036,
+      "SAM_SLIC_seconds": 0.5659237229265273,
+      "post_seconds": 0.6474854783155024,
+      "non_SAM_post_seconds": 0.08156175538897514,
+      "peak_allocated_MiB": 2236.20849609375
+    },
+    {
+      "id": 300,
+      "total_seconds": 0.6909005357883871,
+      "backbone_seconds": 0.01903912890702486,
+      "SAM_SLIC_seconds": 0.5831185141578317,
+      "post_seconds": 0.6718614068813622,
+      "non_SAM_post_seconds": 0.08874289272353053,
+      "peak_allocated_MiB": 2235.677734375
+    },
+    {
+      "id": 461,
+      "total_seconds": 0.6725111729465425,
+      "backbone_seconds": 0.01909753307700157,
+      "SAM_SLIC_seconds": 0.5664875470101833,
+      "post_seconds": 0.6534136398695409,
+      "non_SAM_post_seconds": 0.0869260928593576,
+      "peak_allocated_MiB": 2236.21044921875
+    },
+    {
+      "id": 579,
+      "total_seconds": 0.689721193164587,
+      "backbone_seconds": 0.019113158341497183,
+      "SAM_SLIC_seconds": 0.5833503413014114,
+      "post_seconds": 0.6706080348230898,
+      "non_SAM_post_seconds": 0.08725769352167845,
+      "peak_allocated_MiB": 2236.2109375
+    },
+    {
+      "id": 707,
+      "total_seconds": 0.6863377885892987,
+      "backbone_seconds": 0.019177755806595087,
+      "SAM_SLIC_seconds": 0.5833136746659875,
+      "post_seconds": 0.6671600327827036,
+      "non_SAM_post_seconds": 0.08384635811671615,
+      "peak_allocated_MiB": 2235.68115234375
+    },
+    {
+      "id": 822,
+      "total_seconds": 0.6504389047622681,
+      "backbone_seconds": 0.019056659657508135,
+      "SAM_SLIC_seconds": 0.5439041522331536,
+      "post_seconds": 0.6313822451047599,
+      "non_SAM_post_seconds": 0.08747809287160635,
+      "peak_allocated_MiB": 2236.20849609375
+    },
+    {
+      "id": 991,
+      "total_seconds": 0.6690560518763959,
+      "backbone_seconds": 0.01907644420862198,
+      "SAM_SLIC_seconds": 0.5688023269176483,
+      "post_seconds": 0.649979607667774,
+      "non_SAM_post_seconds": 0.08117728075012565,
+      "peak_allocated_MiB": 2236.20849609375
+    },
+    {
+      "id": 1123,
+      "total_seconds": 0.6994643681682646,
+      "backbone_seconds": 0.019073821138590574,
+      "SAM_SLIC_seconds": 0.5979039026424289,
+      "post_seconds": 0.680390547029674,
+      "non_SAM_post_seconds": 0.08248664438724518,
+      "peak_allocated_MiB": 2235.68017578125
+    },
+    {
+      "id": 1215,
+      "total_seconds": 0.7013427224010229,
+      "backbone_seconds": 0.019056012388318777,
+      "SAM_SLIC_seconds": 0.5957470671273768,
+      "post_seconds": 0.6822867100127041,
+      "non_SAM_post_seconds": 0.08653964288532734,
+      "peak_allocated_MiB": 2236.21044921875
+    },
+    {
+      "id": 1329,
+      "total_seconds": 0.6354892952367663,
+      "backbone_seconds": 0.01912631280720234,
+      "SAM_SLIC_seconds": 0.5325902299955487,
+      "post_seconds": 0.616362982429564,
+      "non_SAM_post_seconds": 0.08377275243401527,
+      "peak_allocated_MiB": 2236.20703125
+    },
+    {
+      "id": 1448,
+      "total_seconds": 0.6861129878088832,
+      "backbone_seconds": 0.01911377487704158,
+      "SAM_SLIC_seconds": 0.5779340690933168,
+      "post_seconds": 0.6669992129318416,
+      "non_SAM_post_seconds": 0.08906514383852482,
+      "peak_allocated_MiB": 2235.6796875
+    }
+  ],
+  "median": {
+    "total_seconds": 0.6842497161123902,
+    "backbone_seconds": 0.019088750472292304,
+    "SAM_SLIC_seconds": 0.5789863171521574,
+    "post_seconds": 0.6651428029872477,
+    "non_SAM_post_seconds": 0.08519300050102174,
+    "peak_allocated_MiB": 2236.208251953125
+  },
+  "mean": {
+    "total_seconds": 0.6775272426117832,
+    "backbone_seconds": 0.019092551704185706,
+    "SAM_SLIC_seconds": 0.573259509440201,
+    "post_seconds": 0.6584346909075975,
+    "non_SAM_post_seconds": 0.08517518146739651,
+    "peak_allocated_MiB": 2236.0325927734375
+  },
+  "p90_total_seconds": 0.6986079849302769,
+  "scope": "In-memory RGB to CPU float32 depth, weights resident, no prediction/SAM/geometry cache;12 fixed officialtest frames after2 warmups, independent process each method. Includes UniDepth and all postprocessing used, excludes model loading/disk I-O/scoring. FP16 official UniDepth/SAM, FP32 learned modules. Temporary matched580.178.04 userspace libs, system drivers unmodified."
+}

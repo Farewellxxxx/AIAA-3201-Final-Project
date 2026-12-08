@@ -1,3 +1,5 @@
+> 本页复现原在线 SAM 模型的学校 A6000 历史结果。当前正式模型已切换为[四步蒸馏＋GPU](part3.md)，推理和新评估请使用 [Part 3 入口](../part3/README.md)。
+
 # Reproduce the school-node evaluation
 
 Run commands from the repository root. The school run used Linux, Python 3.10.12, PyTorch 2.7.1 with CUDA 12.8, torchvision 0.22.1 and an RTX A6000. The package versions are in [the Part 3 requirements](../part3/requirements.txt). The [Part 3 instructions](../part3/README.md) give upstream revisions, model hashes, the supervised training procedure and commands for working with the released weights.
@@ -6,7 +8,7 @@ Run commands from the repository root. The school run used Linux, Python 3.10.12
 
 1. Prepare the official NYU labeled MAT and split, the Middlebury quarter-resolution training pairs and ground truth, and the official rollercoaster clip. Use the original source assets and the Small checkpoints specified in [the resource lock](../resources.lock.json). The existing `scripts/download.py --group all` downloader runs under Python 3.11 or later. School users can also copy verified course assets into a private working directory.
 2. Set up the separate Part 3 environment, clone the pinned official UniDepth and SAM sources, and verify the UniDepth and SAM ViT-B weights as described in [the installation instructions](../part3/README.md). For the video task, provide the pinned DA V2 and VDA sources under `third_party/` and both Small checkpoints under `checkpoints/`. The archive for VDA includes the required clip.
-3. Run `python part3/run.py init` and `python part3/run.py check`. Use the published split, scale, learned weights and development-selected step/strength. Set `NYU_DATA_DIR`, `UNIDEPTH_CHECKPOINT` or `SAM_WEIGHT` when the actual asset locations differ from the defaults. Each distinct run configuration needs its own output and cache directories. Make room for at least 5.7 GB of NYU evaluation predictions alone when keeping all seven methods.
+3. Run `python part3/run.py init` and `python part3/run.py legacy-check`. Use the published split, scale, learned weights and development-selected step/strength. Set `NYU_DATA_DIR`, `UNIDEPTH_CHECKPOINT` or `SAM_WEIGHT` when the actual asset locations differ from the defaults. Each distinct run configuration needs its own output and cache directories. Make room for at least 5.7 GB of NYU evaluation predictions alone when keeping all seven methods.
 
 ## Stereo and video
 

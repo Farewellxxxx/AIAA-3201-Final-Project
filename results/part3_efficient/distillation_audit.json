@@ -1,0 +1,947 @@
+{
+  "split": "156development images, GT depth never read for this audit",
+  "means": {
+    "SAM_boundary_MAE": 0.18162510505853555,
+    "support_band_MAE": 0.13055917984361712,
+    "offset_band_MAE_px": 0.7668910638938459
+  },
+  "rows": [
+    {
+      "id": 21,
+      "SAM_boundary_MAE": 0.19438423216342926,
+      "support_band_MAE": 0.1184094539486567,
+      "offset_band_MAE_px": 0.8411548747639542
+    },
+    {
+      "id": 22,
+      "SAM_boundary_MAE": 0.17984461784362793,
+      "support_band_MAE": 0.06607750195228794,
+      "offset_band_MAE_px": 0.3839231987193058
+    },
+    {
+      "id": 23,
+      "SAM_boundary_MAE": 0.17354953289031982,
+      "support_band_MAE": 0.13991834255018817,
+      "offset_band_MAE_px": 0.6847670887317225
+    },
+    {
+      "id": 24,
+      "SAM_boundary_MAE": 0.17608825862407684,
+      "support_band_MAE": 0.12444795718307165,
+      "offset_band_MAE_px": 0.5215708847745391
+    },
+    {
+      "id": 43,
+      "SAM_boundary_MAE": 0.17199572920799255,
+      "support_band_MAE": 0.058504660498049116,
+      "offset_band_MAE_px": 0.4496724596123226
+    },
+    {
+      "id": 44,
+      "SAM_boundary_MAE": 0.169870525598526,
+      "support_band_MAE": 0.11628385150464514,
+      "offset_band_MAE_px": 0.6670481943355068
+    },
+    {
+      "id": 63,
+      "SAM_boundary_MAE": 0.1564256101846695,
+      "support_band_MAE": 0.0890659936701754,
+      "offset_band_MAE_px": 0.6574864316911131
+    },
+    {
+      "id": 64,
+      "SAM_boundary_MAE": 0.1264270693063736,
+      "support_band_MAE": 0.08824320016755925,
+      "offset_band_MAE_px": 0.8632630175646732
+    },
+    {
+      "id": 65,
+      "SAM_boundary_MAE": 0.14370810985565186,
+      "support_band_MAE": 0.0895581041919238,
+      "offset_band_MAE_px": 0.7566704433283196
+    },
+    {
+      "id": 66,
+      "SAM_boundary_MAE": 0.14218555390834808,
+      "support_band_MAE": 0.10492624460768156,
+      "offset_band_MAE_px": 0.7615326343832273
+    },
+    {
+      "id": 129,
+      "SAM_boundary_MAE": 0.17965786159038544,
+      "support_band_MAE": 0.10628110742321986,
+      "offset_band_MAE_px": 0.8015588726106663
+    },
+    {
+      "id": 155,
+      "SAM_boundary_MAE": 0.1769358515739441,
+      "support_band_MAE": 0.10065122370367868,
+      "offset_band_MAE_px": 0.5642959124750334
+    },
+    {
+      "id": 156,
+      "SAM_boundary_MAE": 0.1674344390630722,
+      "support_band_MAE": 0.2583779530588591,
+      "offset_band_MAE_px": 1.170548137708121
+    },
+    {
+      "id": 157,
+      "SAM_boundary_MAE": 0.17236872017383575,
+      "support_band_MAE": 0.14972807552736578,
+      "offset_band_MAE_px": 0.807561369329892
+    },
+    {
+      "id": 158,
+      "SAM_boundary_MAE": 0.15732015669345856,
+      "support_band_MAE": 0.09823267025886134,
+      "offset_band_MAE_px": 0.4334279095167368
+    },
+    {
+      "id": 317,
+      "SAM_boundary_MAE": 0.20401397347450256,
+      "support_band_MAE": 0.21640696612717475,
+      "offset_band_MAE_px": 1.1672468771919775
+    },
+    {
+      "id": 318,
+      "SAM_boundary_MAE": 0.20527850091457367,
+      "support_band_MAE": 0.1490999912659414,
+      "offset_band_MAE_px": 0.8223552294943584
+    },
+    {
+      "id": 319,
+      "SAM_boundary_MAE": 0.2055407017469406,
+      "support_band_MAE": 0.19624504095756243,
+      "offset_band_MAE_px": 1.2099742010259174
+    },
+    {
+      "id": 338,
+      "SAM_boundary_MAE": 0.17604421079158783,
+      "support_band_MAE": 0.10587080486774993,
+      "offset_band_MAE_px": 0.7453782960976293
+    },
+    {
+      "id": 339,
+      "SAM_boundary_MAE": 0.17654137313365936,
+      "support_band_MAE": 0.08573547910121752,
+      "offset_band_MAE_px": 0.5839279075875373
+    },
+    {
+      "id": 340,
+      "SAM_boundary_MAE": 0.1680331528186798,
+      "support_band_MAE": 0.10989079839317013,
+      "offset_band_MAE_px": 0.6230939985470745
+    },
+    {
+      "id": 341,
+      "SAM_boundary_MAE": 0.19180351495742798,
+      "support_band_MAE": 0.18862742150349068,
+      "offset_band_MAE_px": 0.9251974901539501
+    },
+    {
+      "id": 342,
+      "SAM_boundary_MAE": 0.18073946237564087,
+      "support_band_MAE": 0.16457564495951893,
+      "offset_band_MAE_px": 0.970715857449682
+    },
+    {
+      "id": 343,
+      "SAM_boundary_MAE": 0.18164801597595215,
+      "support_band_MAE": 0.11458644996310581,
+      "offset_band_MAE_px": 0.8518506233482909
+    },
+    {
+      "id": 344,
+      "SAM_boundary_MAE": 0.19326713681221008,
+      "support_band_MAE": 0.08378405300309757,
+      "offset_band_MAE_px": 0.5345993490185978
+    },
+    {
+      "id": 345,
+      "SAM_boundary_MAE": 0.17530885338783264,
+      "support_band_MAE": 0.14491787582776333,
+      "offset_band_MAE_px": 0.6680906840780945
+    },
+    {
+      "id": 346,
+      "SAM_boundary_MAE": 0.186702698469162,
+      "support_band_MAE": 0.20432769656074987,
+      "offset_band_MAE_px": 1.002437846129328
+    },
+    {
+      "id": 347,
+      "SAM_boundary_MAE": 0.17244386672973633,
+      "support_band_MAE": 0.14781210417532284,
+      "offset_band_MAE_px": 0.8202234919255399
+    },
+    {
+      "id": 348,
+      "SAM_boundary_MAE": 0.19242335855960846,
+      "support_band_MAE": 0.16888483300214574,
+      "offset_band_MAE_px": 0.938311489958264
+    },
+    {
+      "id": 349,
+      "SAM_boundary_MAE": 0.18629112839698792,
+      "support_band_MAE": 0.1435235154629439,
+      "offset_band_MAE_px": 0.6859783604127465
+    },
+    {
+      "id": 367,
+      "SAM_boundary_MAE": 0.17329168319702148,
+      "support_band_MAE": 0.1137046769081664,
+      "offset_band_MAE_px": 0.6961486831230935
+    },
+    {
+      "id": 368,
+      "SAM_boundary_MAE": 0.17896100878715515,
+      "support_band_MAE": 0.21560277523612362,
+      "offset_band_MAE_px": 1.1303400223027298
+    },
+    {
+      "id": 369,
+      "SAM_boundary_MAE": 0.18334202468395233,
+      "support_band_MAE": 0.17031273371866915,
+      "offset_band_MAE_px": 1.172548358601926
+    },
+    {
+      "id": 370,
+      "SAM_boundary_MAE": 0.17839020490646362,
+      "support_band_MAE": 0.15088785057754675,
+      "offset_band_MAE_px": 0.9520576705503744
+    },
+    {
+      "id": 390,
+      "SAM_boundary_MAE": 0.17736591398715973,
+      "support_band_MAE": 0.0799262187149098,
+      "offset_band_MAE_px": 0.5513408935786684
+    },
+    {
+      "id": 391,
+      "SAM_boundary_MAE": 0.1930346041917801,
+      "support_band_MAE": 0.16833796015989608,
+      "offset_band_MAE_px": 0.9349998559658553
+    },
+    {
+      "id": 392,
+      "SAM_boundary_MAE": 0.18732762336730957,
+      "support_band_MAE": 0.06976792010315229,
+      "offset_band_MAE_px": 0.5141484613673108
+    },
+    {
+      "id": 393,
+      "SAM_boundary_MAE": 0.1771462857723236,
+      "support_band_MAE": 0.07679321996051988,
+      "offset_band_MAE_px": 0.680642864356593
+    },
+    {
+      "id": 414,
+      "SAM_boundary_MAE": 0.1853390485048294,
+      "support_band_MAE": 0.14270907755208936,
+      "offset_band_MAE_px": 0.7029638904211456
+    },
+    {
+      "id": 415,
+      "SAM_boundary_MAE": 0.17452877759933472,
+      "support_band_MAE": 0.08036682177682056,
+      "offset_band_MAE_px": 0.7150334708241205
+    },
+    {
+      "id": 416,
+      "SAM_boundary_MAE": 0.18318018317222595,
+      "support_band_MAE": 0.14309027684716624,
+      "offset_band_MAE_px": 0.7867739607674971
+    },
+    {
+      "id": 420,
+      "SAM_boundary_MAE": 0.1893557459115982,
+      "support_band_MAE": 0.29438985361353276,
+      "offset_band_MAE_px": 1.3537176986091337
+    },
+    {
+      "id": 421,
+      "SAM_boundary_MAE": 0.19263145327568054,
+      "support_band_MAE": 0.1227053908614971,
+      "offset_band_MAE_px": 0.6968742262923261
+    },
+    {
+      "id": 422,
+      "SAM_boundary_MAE": 0.1808907687664032,
+      "support_band_MAE": 0.08896362323912106,
+      "offset_band_MAE_px": 0.4823335048657862
+    },
+    {
+      "id": 423,
+      "SAM_boundary_MAE": 0.18211378157138824,
+      "support_band_MAE": 0.08892863543993192,
+      "offset_band_MAE_px": 0.6341126040899921
+    },
+    {
+      "id": 424,
+      "SAM_boundary_MAE": 0.17303705215454102,
+      "support_band_MAE": 0.07502480581724418,
+      "offset_band_MAE_px": 0.6672633070954153
+    },
+    {
+      "id": 435,
+      "SAM_boundary_MAE": 0.1913018524646759,
+      "support_band_MAE": 0.132856555597652,
+      "offset_band_MAE_px": 0.7194278695679566
+    },
+    {
+      "id": 436,
+      "SAM_boundary_MAE": 0.19008037447929382,
+      "support_band_MAE": 0.14679289087855765,
+      "offset_band_MAE_px": 0.9458747879484072
+    },
+    {
+      "id": 437,
+      "SAM_boundary_MAE": 0.1804521232843399,
+      "support_band_MAE": 0.08320724285450148,
+      "offset_band_MAE_px": 0.563122700818925
+    },
+    {
+      "id": 438,
+      "SAM_boundary_MAE": 0.16935497522354126,
+      "support_band_MAE": 0.058248500256643035,
+      "offset_band_MAE_px": 0.5063286669196791
+    },
+    {
+      "id": 439,
+      "SAM_boundary_MAE": 0.17657414078712463,
+      "support_band_MAE": 0.07035169955755079,
+      "offset_band_MAE_px": 0.38754701581925244
+    },
+    {
+      "id": 481,
+      "SAM_boundary_MAE": 0.1769191473722458,
+      "support_band_MAE": 0.12118644137902998,
+      "offset_band_MAE_px": 0.6623983834957354
+    },
+    {
+      "id": 482,
+      "SAM_boundary_MAE": 0.17849591374397278,
+      "support_band_MAE": 0.09201488714432585,
+      "offset_band_MAE_px": 0.5091769495189528
+    },
+    {
+      "id": 483,
+      "SAM_boundary_MAE": 0.17995214462280273,
+      "support_band_MAE": 0.08117995249637319,
+      "offset_band_MAE_px": 0.4306649307726059
+    },
+    {
+      "id": 513,
+      "SAM_boundary_MAE": 0.1857224851846695,
+      "support_band_MAE": 0.09033866695513101,
+      "offset_band_MAE_px": 0.3705933440019227
+    },
+    {
+      "id": 526,
+      "SAM_boundary_MAE": 0.17031536996364594,
+      "support_band_MAE": 0.09397414460181787,
+      "offset_band_MAE_px": 0.7218276629069499
+    },
+    {
+      "id": 527,
+      "SAM_boundary_MAE": 0.1690215915441513,
+      "support_band_MAE": 0.15137059252857304,
+      "offset_band_MAE_px": 0.821027306133995
+    },
+    {
+      "id": 528,
+      "SAM_boundary_MAE": 0.17319320142269135,
+      "support_band_MAE": 0.10561266560900151,
+      "offset_band_MAE_px": 0.6559144254168217
+    },
+    {
+      "id": 529,
+      "SAM_boundary_MAE": 0.17435571551322937,
+      "support_band_MAE": 0.09128229501345732,
+      "offset_band_MAE_px": 0.6439852529555256
+    },
+    {
+      "id": 587,
+      "SAM_boundary_MAE": 0.18761102855205536,
+      "support_band_MAE": 0.08043408297598531,
+      "offset_band_MAE_px": 0.4239633670555653
+    },
+    {
+      "id": 588,
+      "SAM_boundary_MAE": 0.1918829083442688,
+      "support_band_MAE": 0.12001205232545781,
+      "offset_band_MAE_px": 0.6494133857191727
+    },
+    {
+      "id": 589,
+      "SAM_boundary_MAE": 0.17809338867664337,
+      "support_band_MAE": 0.0825580256227775,
+      "offset_band_MAE_px": 0.4352903603619558
+    },
+    {
+      "id": 613,
+      "SAM_boundary_MAE": 0.18920807540416718,
+      "support_band_MAE": 0.1477601185314012,
+      "offset_band_MAE_px": 0.8749780308581407
+    },
+    {
+      "id": 614,
+      "SAM_boundary_MAE": 0.18912111222743988,
+      "support_band_MAE": 0.13522967698022847,
+      "offset_band_MAE_px": 0.7621095632433861
+    },
+    {
+      "id": 615,
+      "SAM_boundary_MAE": 0.1903979778289795,
+      "support_band_MAE": 0.130912576943709,
+      "offset_band_MAE_px": 0.7773969118899415
+    },
+    {
+      "id": 664,
+      "SAM_boundary_MAE": 0.17658492922782898,
+      "support_band_MAE": 0.20473634632639043,
+      "offset_band_MAE_px": 1.055684389760388
+    },
+    {
+      "id": 665,
+      "SAM_boundary_MAE": 0.16417616605758667,
+      "support_band_MAE": 0.10086194761539483,
+      "offset_band_MAE_px": 0.5557580924940464
+    },
+    {
+      "id": 666,
+      "SAM_boundary_MAE": 0.17294301092624664,
+      "support_band_MAE": 0.07684628627937931,
+      "offset_band_MAE_px": 0.6413981191079582
+    },
+    {
+      "id": 673,
+      "SAM_boundary_MAE": 0.18163444101810455,
+      "support_band_MAE": 0.10524643844341279,
+      "offset_band_MAE_px": 0.6728406366026923
+    },
+    {
+      "id": 674,
+      "SAM_boundary_MAE": 0.17055150866508484,
+      "support_band_MAE": 0.05439137386828109,
+      "offset_band_MAE_px": 0.3193740308375798
+    },
+    {
+      "id": 701,
+      "SAM_boundary_MAE": 0.17982789874076843,
+      "support_band_MAE": 0.04014442803902722,
+      "offset_band_MAE_px": 0.5980111342986832
+    },
+    {
+      "id": 702,
+      "SAM_boundary_MAE": 0.17276319861412048,
+      "support_band_MAE": 0.07061496270398816,
+      "offset_band_MAE_px": 0.7827542121831819
+    },
+    {
+      "id": 703,
+      "SAM_boundary_MAE": 0.15518775582313538,
+      "support_band_MAE": 0.05354748458772448,
+      "offset_band_MAE_px": 0.5498314817892721
+    },
+    {
+      "id": 736,
+      "SAM_boundary_MAE": 0.18499837815761566,
+      "support_band_MAE": 0.12757883848247736,
+      "offset_band_MAE_px": 0.8323252914364149
+    },
+    {
+      "id": 737,
+      "SAM_boundary_MAE": 0.17464759945869446,
+      "support_band_MAE": 0.056069388358287675,
+      "offset_band_MAE_px": 0.4616700971773401
+    },
+    {
+      "id": 738,
+      "SAM_boundary_MAE": 0.19310183823108673,
+      "support_band_MAE": 0.13222099753292121,
+      "offset_band_MAE_px": 0.8246992404483395
+    },
+    {
+      "id": 744,
+      "SAM_boundary_MAE": 0.1892549693584442,
+      "support_band_MAE": 0.2639994434348681,
+      "offset_band_MAE_px": 1.2773455737605688
+    },
+    {
+      "id": 745,
+      "SAM_boundary_MAE": 0.20143403112888336,
+      "support_band_MAE": 0.24074487793692226,
+      "offset_band_MAE_px": 1.2973960335263732
+    },
+    {
+      "id": 746,
+      "SAM_boundary_MAE": 0.1968676596879959,
+      "support_band_MAE": 0.2924728507564339,
+      "offset_band_MAE_px": 1.5014619637721536
+    },
+    {
+      "id": 747,
+      "SAM_boundary_MAE": 0.1898414045572281,
+      "support_band_MAE": 0.2740730963336874,
+      "offset_band_MAE_px": 1.3188099179056418
+    },
+    {
+      "id": 748,
+      "SAM_boundary_MAE": 0.2025478631258011,
+      "support_band_MAE": 0.23910008629509705,
+      "offset_band_MAE_px": 1.1929428015783345
+    },
+    {
+      "id": 749,
+      "SAM_boundary_MAE": 0.19542168080806732,
+      "support_band_MAE": 0.16227282993238565,
+      "offset_band_MAE_px": 0.8698128136879294
+    },
+    {
+      "id": 750,
+      "SAM_boundary_MAE": 0.18859320878982544,
+      "support_band_MAE": 0.09070954905815934,
+      "offset_band_MAE_px": 0.6185627151512071
+    },
+    {
+      "id": 751,
+      "SAM_boundary_MAE": 0.19494761526584625,
+      "support_band_MAE": 0.07818977664149811,
+      "offset_band_MAE_px": 0.7879082140268928
+    },
+    {
+      "id": 752,
+      "SAM_boundary_MAE": 0.18772849440574646,
+      "support_band_MAE": 0.29681350181307165,
+      "offset_band_MAE_px": 1.395395511406798
+    },
+    {
+      "id": 753,
+      "SAM_boundary_MAE": 0.18527570366859436,
+      "support_band_MAE": 0.189019143916261,
+      "offset_band_MAE_px": 1.223781313308432
+    },
+    {
+      "id": 754,
+      "SAM_boundary_MAE": 0.18494907021522522,
+      "support_band_MAE": 0.10006156117515969,
+      "offset_band_MAE_px": 0.7569708854937087
+    },
+    {
+      "id": 755,
+      "SAM_boundary_MAE": 0.20819026231765747,
+      "support_band_MAE": 0.21927697738662855,
+      "offset_band_MAE_px": 1.2410962182480276
+    },
+    {
+      "id": 756,
+      "SAM_boundary_MAE": 0.20896688103675842,
+      "support_band_MAE": 0.17642593447824578,
+      "offset_band_MAE_px": 1.0416695492674104
+    },
+    {
+      "id": 757,
+      "SAM_boundary_MAE": 0.20373864471912384,
+      "support_band_MAE": 0.2461503432797584,
+      "offset_band_MAE_px": 1.353269416993164
+    },
+    {
+      "id": 814,
+      "SAM_boundary_MAE": 0.19890694320201874,
+      "support_band_MAE": 0.20591102918951906,
+      "offset_band_MAE_px": 1.0164975691907074
+    },
+    {
+      "id": 815,
+      "SAM_boundary_MAE": 0.20534148812294006,
+      "support_band_MAE": 0.17640111878202328,
+      "offset_band_MAE_px": 1.0675762253958645
+    },
+    {
+      "id": 816,
+      "SAM_boundary_MAE": 0.18487465381622314,
+      "support_band_MAE": 0.15852963472675188,
+      "offset_band_MAE_px": 0.9768792218116005
+    },
+    {
+      "id": 817,
+      "SAM_boundary_MAE": 0.17576533555984497,
+      "support_band_MAE": 0.09881202716448796,
+      "offset_band_MAE_px": 0.6952071129634468
+    },
+    {
+      "id": 818,
+      "SAM_boundary_MAE": 0.19018635153770447,
+      "support_band_MAE": 0.17247287952334597,
+      "offset_band_MAE_px": 0.9902459380532708
+    },
+    {
+      "id": 819,
+      "SAM_boundary_MAE": 0.200660839676857,
+      "support_band_MAE": 0.12131708000216208,
+      "offset_band_MAE_px": 0.8653831206163558
+    },
+    {
+      "id": 887,
+      "SAM_boundary_MAE": 0.1996782124042511,
+      "support_band_MAE": 0.15112895459988582,
+      "offset_band_MAE_px": 0.8538797271239156
+    },
+    {
+      "id": 888,
+      "SAM_boundary_MAE": 0.18865537643432617,
+      "support_band_MAE": 0.14146617920696072,
+      "offset_band_MAE_px": 0.8508898760384727
+    },
+    {
+      "id": 889,
+      "SAM_boundary_MAE": 0.1854075938463211,
+      "support_band_MAE": 0.14222830614216211,
+      "offset_band_MAE_px": 0.8650384272839254
+    },
+    {
+      "id": 890,
+      "SAM_boundary_MAE": 0.19436149299144745,
+      "support_band_MAE": 0.09583189049972461,
+      "offset_band_MAE_px": 0.6848740796015861
+    },
+    {
+      "id": 891,
+      "SAM_boundary_MAE": 0.18454639613628387,
+      "support_band_MAE": 0.1258561588445972,
+      "offset_band_MAE_px": 0.7969629314300896
+    },
+    {
+      "id": 892,
+      "SAM_boundary_MAE": 0.18522396683692932,
+      "support_band_MAE": 0.10526830296511638,
+      "offset_band_MAE_px": 0.5689154989965731
+    },
+    {
+      "id": 893,
+      "SAM_boundary_MAE": 0.19671832025051117,
+      "support_band_MAE": 0.23328164452073627,
+      "offset_band_MAE_px": 1.2523452323497164
+    },
+    {
+      "id": 937,
+      "SAM_boundary_MAE": 0.18255163729190826,
+      "support_band_MAE": 0.11380726953772673,
+      "offset_band_MAE_px": 0.6393538027332468
+    },
+    {
+      "id": 938,
+      "SAM_boundary_MAE": 0.18097297847270966,
+      "support_band_MAE": 0.08871790056891841,
+      "offset_band_MAE_px": 0.5599984155959714
+    },
+    {
+      "id": 939,
+      "SAM_boundary_MAE": 0.17808453738689423,
+      "support_band_MAE": 0.06286351694840685,
+      "offset_band_MAE_px": 0.3919626577256593
+    },
+    {
+      "id": 942,
+      "SAM_boundary_MAE": 0.17647768557071686,
+      "support_band_MAE": 0.21411034618683936,
+      "offset_band_MAE_px": 1.0089275804193996
+    },
+    {
+      "id": 943,
+      "SAM_boundary_MAE": 0.16723744571208954,
+      "support_band_MAE": 0.15630601909290356,
+      "offset_band_MAE_px": 0.8778976214659564
+    },
+    {
+      "id": 949,
+      "SAM_boundary_MAE": 0.1849546879529953,
+      "support_band_MAE": 0.07304836098745447,
+      "offset_band_MAE_px": 0.3948829802330409
+    },
+    {
+      "id": 950,
+      "SAM_boundary_MAE": 0.17330136895179749,
+      "support_band_MAE": 0.06157935910619986,
+      "offset_band_MAE_px": 0.6620653697626459
+    },
+    {
+      "id": 951,
+      "SAM_boundary_MAE": 0.184022918343544,
+      "support_band_MAE": 0.09622039728657542,
+      "offset_band_MAE_px": 0.7090588076169164
+    },
+    {
+      "id": 952,
+      "SAM_boundary_MAE": 0.18515577912330627,
+      "support_band_MAE": 0.10864176357699358,
+      "offset_band_MAE_px": 0.634783741979835
+    },
+    {
+      "id": 953,
+      "SAM_boundary_MAE": 0.1862204223871231,
+      "support_band_MAE": 0.16618425837337467,
+      "offset_band_MAE_px": 0.9928847056829856
+    },
+    {
+      "id": 967,
+      "SAM_boundary_MAE": 0.15993854403495789,
+      "support_band_MAE": 0.05168111928931021,
+      "offset_band_MAE_px": 0.24769076685108124
+    },
+    {
+      "id": 968,
+      "SAM_boundary_MAE": 0.19426754117012024,
+      "support_band_MAE": 0.13132378488844984,
+      "offset_band_MAE_px": 0.7970277895535719
+    },
+    {
+      "id": 1023,
+      "SAM_boundary_MAE": 0.1890801191329956,
+      "support_band_MAE": 0.07752708285029433,
+      "offset_band_MAE_px": 0.4392406895563677
+    },
+    {
+      "id": 1024,
+      "SAM_boundary_MAE": 0.18551892042160034,
+      "support_band_MAE": 0.0638207523264281,
+      "offset_band_MAE_px": 0.34656470070396717
+    },
+    {
+      "id": 1025,
+      "SAM_boundary_MAE": 0.17907112836837769,
+      "support_band_MAE": 0.1639453580872292,
+      "offset_band_MAE_px": 0.9920661294818112
+    },
+    {
+      "id": 1026,
+      "SAM_boundary_MAE": 0.17166343331336975,
+      "support_band_MAE": 0.1088880057630655,
+      "offset_band_MAE_px": 0.6078607371216384
+    },
+    {
+      "id": 1027,
+      "SAM_boundary_MAE": 0.18405252695083618,
+      "support_band_MAE": 0.07671024454092304,
+      "offset_band_MAE_px": 0.39653906894354324
+    },
+    {
+      "id": 1028,
+      "SAM_boundary_MAE": 0.19256210327148438,
+      "support_band_MAE": 0.19070791875541168,
+      "offset_band_MAE_px": 1.0107095158924375
+    },
+    {
+      "id": 1029,
+      "SAM_boundary_MAE": 0.18932250142097473,
+      "support_band_MAE": 0.1467159872432953,
+      "offset_band_MAE_px": 0.6821900503120933
+    },
+    {
+      "id": 1030,
+      "SAM_boundary_MAE": 0.18525756895542145,
+      "support_band_MAE": 0.15036502757176115,
+      "offset_band_MAE_px": 0.8634998366850897
+    },
+    {
+      "id": 1058,
+      "SAM_boundary_MAE": 0.19272074103355408,
+      "support_band_MAE": 0.06114520734847845,
+      "offset_band_MAE_px": 0.3546840416943758
+    },
+    {
+      "id": 1059,
+      "SAM_boundary_MAE": 0.17589367926120758,
+      "support_band_MAE": 0.11136323396270498,
+      "offset_band_MAE_px": 0.7714306888041939
+    },
+    {
+      "id": 1060,
+      "SAM_boundary_MAE": 0.1811552494764328,
+      "support_band_MAE": 0.1527155361381373,
+      "offset_band_MAE_px": 0.8737794636464425
+    },
+    {
+      "id": 1136,
+      "SAM_boundary_MAE": 0.1765275001525879,
+      "support_band_MAE": 0.11126400225501569,
+      "offset_band_MAE_px": 0.7905149252830542
+    },
+    {
+      "id": 1137,
+      "SAM_boundary_MAE": 0.1577533334493637,
+      "support_band_MAE": 0.15971300486514686,
+      "offset_band_MAE_px": 0.6641192385620519
+    },
+    {
+      "id": 1138,
+      "SAM_boundary_MAE": 0.1491701602935791,
+      "support_band_MAE": 0.044940823350380646,
+      "offset_band_MAE_px": 0.4365614717714028
+    },
+    {
+      "id": 1139,
+      "SAM_boundary_MAE": 0.15332314372062683,
+      "support_band_MAE": 0.08205602858990968,
+      "offset_band_MAE_px": 0.5493136522373271
+    },
+    {
+      "id": 1184,
+      "SAM_boundary_MAE": 0.17745818197727203,
+      "support_band_MAE": 0.06363170263184828,
+      "offset_band_MAE_px": 0.4158994791564819
+    },
+    {
+      "id": 1185,
+      "SAM_boundary_MAE": 0.17990654706954956,
+      "support_band_MAE": 0.12954824336681,
+      "offset_band_MAE_px": 0.535124029893983
+    },
+    {
+      "id": 1196,
+      "SAM_boundary_MAE": 0.16286544501781464,
+      "support_band_MAE": 0.20507658656597508,
+      "offset_band_MAE_px": 0.954602493693419
+    },
+    {
+      "id": 1197,
+      "SAM_boundary_MAE": 0.18008892238140106,
+      "support_band_MAE": 0.16049308438034643,
+      "offset_band_MAE_px": 0.9006305877636567
+    },
+    {
+      "id": 1223,
+      "SAM_boundary_MAE": 0.19155848026275635,
+      "support_band_MAE": 0.08923696713949278,
+      "offset_band_MAE_px": 0.4320568532567796
+    },
+    {
+      "id": 1224,
+      "SAM_boundary_MAE": 0.18324385583400726,
+      "support_band_MAE": 0.10200349296000939,
+      "offset_band_MAE_px": 0.6616246512447049
+    },
+    {
+      "id": 1230,
+      "SAM_boundary_MAE": 0.18034210801124573,
+      "support_band_MAE": 0.19703706252927417,
+      "offset_band_MAE_px": 0.9993276351759809
+    },
+    {
+      "id": 1231,
+      "SAM_boundary_MAE": 0.16905809938907623,
+      "support_band_MAE": 0.09159801623811942,
+      "offset_band_MAE_px": 0.4686331464171807
+    },
+    {
+      "id": 1323,
+      "SAM_boundary_MAE": 0.19304753839969635,
+      "support_band_MAE": 0.17164899238929826,
+      "offset_band_MAE_px": 0.9045760280358774
+    },
+    {
+      "id": 1324,
+      "SAM_boundary_MAE": 0.18398554623126984,
+      "support_band_MAE": 0.10618284211377979,
+      "offset_band_MAE_px": 0.5389715914176246
+    },
+    {
+      "id": 1325,
+      "SAM_boundary_MAE": 0.18849338591098785,
+      "support_band_MAE": 0.16714018673016612,
+      "offset_band_MAE_px": 1.0351340951802475
+    },
+    {
+      "id": 1332,
+      "SAM_boundary_MAE": 0.1881123185157776,
+      "support_band_MAE": 0.08617750430622978,
+      "offset_band_MAE_px": 0.4851838024482552
+    },
+    {
+      "id": 1333,
+      "SAM_boundary_MAE": 0.1870160698890686,
+      "support_band_MAE": 0.09507275004120526,
+      "offset_band_MAE_px": 0.4957293610687126
+    },
+    {
+      "id": 1345,
+      "SAM_boundary_MAE": 0.18705295026302338,
+      "support_band_MAE": 0.15807679347990258,
+      "offset_band_MAE_px": 0.8016957553221018
+    },
+    {
+      "id": 1356,
+      "SAM_boundary_MAE": 0.19454851746559143,
+      "support_band_MAE": 0.1237009975496764,
+      "offset_band_MAE_px": 0.8434641720034326
+    },
+    {
+      "id": 1357,
+      "SAM_boundary_MAE": 0.18110144138336182,
+      "support_band_MAE": 0.1025740870052797,
+      "offset_band_MAE_px": 0.7501122222234364
+    },
+    {
+      "id": 1358,
+      "SAM_boundary_MAE": 0.17105025053024292,
+      "support_band_MAE": 0.07126527112769446,
+      "offset_band_MAE_px": 0.48231954860361254
+    },
+    {
+      "id": 1359,
+      "SAM_boundary_MAE": 0.16937047243118286,
+      "support_band_MAE": 0.09813731637999651,
+      "offset_band_MAE_px": 0.8360051111301949
+    },
+    {
+      "id": 1371,
+      "SAM_boundary_MAE": 0.194045752286911,
+      "support_band_MAE": 0.204672936615224,
+      "offset_band_MAE_px": 1.1859050742209747
+    },
+    {
+      "id": 1372,
+      "SAM_boundary_MAE": 0.17714519798755646,
+      "support_band_MAE": 0.17165396173560812,
+      "offset_band_MAE_px": 0.901166047996528
+    },
+    {
+      "id": 1373,
+      "SAM_boundary_MAE": 0.17601847648620605,
+      "support_band_MAE": 0.10134389355966286,
+      "offset_band_MAE_px": 0.615260940365963
+    },
+    {
+      "id": 1374,
+      "SAM_boundary_MAE": 0.18954651057720184,
+      "support_band_MAE": 0.18167582147942396,
+      "offset_band_MAE_px": 0.9583835169884076
+    },
+    {
+      "id": 1381,
+      "SAM_boundary_MAE": 0.19679421186447144,
+      "support_band_MAE": 0.21101947313944758,
+      "offset_band_MAE_px": 1.3425205983370296
+    },
+    {
+      "id": 1382,
+      "SAM_boundary_MAE": 0.1789265125989914,
+      "support_band_MAE": 0.09439948172417306,
+      "offset_band_MAE_px": 0.6261014051906565
+    },
+    {
+      "id": 1401,
+      "SAM_boundary_MAE": 0.17905962467193604,
+      "support_band_MAE": 0.24325112303867416,
+      "offset_band_MAE_px": 1.3190269162185508
+    },
+    {
+      "id": 1402,
+      "SAM_boundary_MAE": 0.16665522754192352,
+      "support_band_MAE": 0.06434756284694232,
+      "offset_band_MAE_px": 0.34827431847100754
+    }
+  ],
+  "scope": "Task-specific SAM-feature imitation, not general segmentation accuracy. Single shared student seed13."
+}

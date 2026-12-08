@@ -1,0 +1,31 @@
+{
+  "GPU_CPU_geometry": [
+    {
+      "id": 0,
+      "gate_max_difference": 0.0,
+      "normal_max_difference": 0.0001220703125
+    },
+    {
+      "id": 87,
+      "gate_max_difference": 0.0,
+      "normal_max_difference": 0.00048828125
+    },
+    {
+      "id": 468,
+      "gate_max_difference": 0.0,
+      "normal_max_difference": 0.00048828125
+    },
+    {
+      "id": 516,
+      "gate_max_difference": 0.0,
+      "normal_max_difference": 0.00048828125
+    }
+  ],
+  "flat_no_gate": true,
+  "zero_exact_identity": true,
+  "bounded_displacement": true,
+  "protected_exact_identity": true,
+  "original_files_unchanged": 53,
+  "split_disjoint": true,
+  "single_teachers_train_only": true
+}

@@ -1,0 +1,15 @@
+{
+  "release_cached_max_difference_m": 0.0,
+  "release_rgb_max_difference_m": 0.0,
+  "four_case_metric_differences": {
+    "four_13": 0.0,
+    "four_13_cpu": 0.0,
+    "single_13": 0.0
+  },
+  "SAM_paths_deliberately_unavailable": true,
+  "scope": "Release migration validation, not a new 654-image experiment.",
+  "training_smoke_passed": true,
+  "legacy_checks_passed": true,
+  "default_benchmark_passed": true,
+  "unit_tests_passed": 21
+}
