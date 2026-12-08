@@ -1,0 +1,26 @@
+[
+  {
+    "id": 21,
+    "split": "development",
+    "max_base_difference_m": 0.0011172294616699219,
+    "mean_base_difference_m": 0.0005397188360802829
+  },
+  {
+    "id": 22,
+    "split": "development",
+    "max_base_difference_m": 1.4066696166992188e-05,
+    "mean_base_difference_m": 8.974412594398018e-06
+  },
+  {
+    "id": 23,
+    "split": "development",
+    "max_base_difference_m": 3.123283386230469e-05,
+    "mean_base_difference_m": 1.6922993381740525e-05
+  },
+  {
+    "id": 24,
+    "split": "development",
+    "max_base_difference_m": 2.86102294921875e-06,
+    "mean_base_difference_m": 1.743095594974875e-06
+  }
+]

@@ -1,26 +1,39 @@
 {
   "part": 3,
-  "direction": "C",
+  "status": "official",
+  "model_id": "four_13_gpu",
   "backbone": "lpiccinelli/unidepth-v2-vits14",
   "pipeline": [
     "raw UniDepthV2",
     "training-only global scale",
-    "frozen recurrent_13:4steps,alpha1",
-    "SAM-supported static geometric FM:fm_13"
+    "frozen recurrent_13:4steps",
+    "distilled SAM task features",
+    "GPU bounded depth geometry",
+    "one-evaluation geometric FM"
   ],
-  "head": "fm_13.pt",
-  "head_sha256": "c816493a45e1a25818a78ff3703ba56cce07262c66a71f042eaa486d5714b619",
+  "head": "efficient/four_13.pt",
+  "head_sha256": "b309dbf3512b077296b91665a80346282661cf4dff7b8476e5764bbead58c197",
+  "student": "efficient/student.pt",
+  "student_sha256": "2c9e6dcc09bc768f8fb4192319c4a26458e7f260c99cc7bc6c07f81fce875f17",
   "base": "base_recurrent_13.pt",
+  "base_sha256": "1484837b0ffdeac51c9f5cce7fc2f4045d732d186058147ca6c198400619d831",
+  "base_steps": 4,
+  "FM_NFE": 1,
+  "alpha": 0.5,
+  "head_checkpoint_step": 1250,
+  "geometry": "gpu",
+  "online_SAM": false,
   "scale": 0.9388526159048554,
-  "steps": 1,
-  "alpha": 1.0,
   "input_shape": [
     480,
     640
   ],
+  "parameter_count_student": 118739,
   "parameter_count_boundary_head": 119714,
-  "source_code_commit_unidepth": "8d8cfe4c7ee15297099983607febf0d4f32eb3d6",
-  "source_code_commit_sam": "dca509fe793f601edb92606367a655c15ac00fdf",
-  "SAM_weight_sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
-  "scope": "Supervised NYU postprocessing. Main model is static; dynamic feedback is a negative-result ablation. No GRPO or DepthFM checkpoint."
+  "total_parameters_including_UniDepthV2": 34812873,
+  "development_images": 156,
+  "test_images": 654,
+  "source_experiment": "results/part3_efficient",
+  "legacy_model": "part3/assets/legacy_main_model.json",
+  "scope": "Supervised NYU postprocessing; SAM only supplies training targets. The original online-SAM model remains a historical quality baseline. Experimental one-pass model is not official. No GRPO or DepthFM checkpoint."
 }

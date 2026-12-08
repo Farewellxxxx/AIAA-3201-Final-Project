@@ -1,3 +1,5 @@
+> Historical online-SAM model results. The official model is now [four_13_gpu](../../docs/part3.md); its same-device comparison is in [part3_efficient](../part3_efficient/README.md). These A6000 numbers are retained unchanged.
+
 # School-node experiments
 
 The measurements in this directory come from the course Linux node with an NVIDIA RTX A6000. All NYU tables use the same 654 official test images and the same frozen checkpoints. The [reproduction guide](../../docs/school-reproduction.md) gives commands and input sources.

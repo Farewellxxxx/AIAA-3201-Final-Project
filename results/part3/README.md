@@ -1,6 +1,8 @@
+> 本目录为原 SAM 版本历史结果；正式蒸馏模型见 [results/part3_efficient](../part3_efficient/README.md)。
+
 # Part 3 recorded results — UniDepthV2
 
-主方法和解读见 [docs/part3.md](../../docs/part3.md)，运行入口见 [part3/README.md](../../part3/README.md)。
+主方法和解读见 [docs/part3.md](../../docs/part3-sam-archive.md)，运行入口见 [part3/README.md](../../part3/README.md)。
 这里保存既有实验记录；新的复现输出写到被忽略的 `outputs/`，不会覆盖这些发布记录。
 
 | 文件 | 内容 |

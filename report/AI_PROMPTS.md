@@ -30,3 +30,15 @@ The representative excerpts below are recorded in their original language (Chine
 1. Prepare the school RTX A6000 environment and SAM weights, and validate untouched UniDepthV2 alongside the team's Part 3 method on four NYU test images.
 2. Audit the repository, report, and submission archive against every requirement in the Project 3 instruction PDF to identify any gaps or weaknesses before submission.
 3. Unify the root `README.md`, polish the academic English of the final CVPR report while preserving all experimental numbers and the 6–8 page limit, recompile, verify, and push to GitHub.
+
+
+## Efficient-model promotion (December8,2026)
+
+The team selected the four-step distilled-feature + GPU variant as the official
+Part3 implementation. OpenAI Codex assisted with task-feature distillation,
+tensor-resident geometry, controlled accuracy/latency comparisons, portable CLI
+integration, checkpoint packaging and regression checks. Published automatic
+checks accompany the results; the authors retain responsibility for reviewing
+course submissions. The existing school-run PDF remains a historical report.
+
+Representative instruction: “帮我把四步蒸馏+gpu这个模型上传到github作为正式的part3模型”.

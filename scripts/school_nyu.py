@@ -114,7 +114,7 @@ def evaluate(output, shard_size):
         if not reusable:
             summary_file.unlink(missing_ok=True)
             fingerprint_file.unlink(missing_ok=True)
-            subprocess.run([sys.executable, "part3/run.py", "evaluate", "--models", *MODELS,
+            subprocess.run([sys.executable, "part3/run.py", "legacy-evaluate", "--models", *MODELS,
                             "--ids-file", str(id_file), "--output", str(dest), "--save-predictions"],
                            cwd=ROOT, check=True)
             write_json(fingerprint_file, shard_fingerprints(dest, chunk, raw, labels))

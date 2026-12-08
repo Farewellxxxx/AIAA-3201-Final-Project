@@ -1,6 +1,6 @@
 """Measure warm, batch-one RGB-to-metric-depth latency without feature caches.
 
-Run part3/run.py init and supply the same environment paths as for evaluation.
+Historical online-SAM benchmark. Run part3/run.py init and supply the same environment paths as for evaluation.
 Each method runs in a fresh subprocess so peak memory excludes other methods.
 """
 import argparse

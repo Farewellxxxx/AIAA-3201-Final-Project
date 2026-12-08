@@ -1,0 +1,26 @@
+{
+  "four_13": {
+    "fresh_process": true,
+    "SAM_used": false,
+    "GT_used": false,
+    "max_prediction_difference_m": 0.0
+  },
+  "four_13_cpu": {
+    "fresh_process": true,
+    "SAM_used": false,
+    "GT_used": false,
+    "max_prediction_difference_m": 0.0
+  },
+  "single_13": {
+    "fresh_process": true,
+    "SAM_used": false,
+    "GT_used": false,
+    "max_prediction_difference_m": 0.0
+  },
+  "RGB_to_final": {
+    "fresh_process": true,
+    "SAM_used": false,
+    "GT_used": false,
+    "max_prediction_difference_m": 0.0
+  }
+}

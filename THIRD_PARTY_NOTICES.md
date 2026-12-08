@@ -44,3 +44,13 @@ docs/references.bib. No independent license is granted over upstream assets.
 - No GRPO, pretrained DepthFM parameters or third-party temporal-flow code is
   part of the selected Part3 method. NYU illustrations are limited educational
   examples and are attributed to the dataset.
+
+
+## Official Part3 efficient model update
+
+`four_13_gpu` replaces online SAM inference with a 118,739-parameter task-feature
+student trained from frozen SAM targets. SAM remains a training teacher and a
+historical baseline; it is not loaded by official inference. GPU geometry and
+new heads are project code/weights. The original UniDepth and dataset restrictions
+continue to apply. New checkpoint hashes are in `part3/weights/efficient/manifest.json`.
+No foundation checkpoints or system driver libraries are redistributed.
