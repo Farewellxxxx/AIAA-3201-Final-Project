@@ -11,7 +11,7 @@ Dense book spines, shelving, and signage create abundant photometric edges at si
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{../results/school_a6000/figures/nyu_application.png}
-\caption{Controlled depth-aware background blur on NYU bookstore ID 87 (\runDevice{}). With identical blur parameters, rendering uses raw UniDepthV2 depth (center) versus official \texttt{four\_13\_gpu} depth (right), magnifying the outlined tabletop below.}
+\caption{Controlled depth-aware background blur on NYU bookstore ID 87 (\runDevice{}). With identical blur parameters, rendering uses raw UniDepthV2 depth (center) versus our refined depth (Ours, right), magnifying the outlined tabletop below.}
 \label{fig:app}
 \end{figure}
 
@@ -28,4 +28,4 @@ Dense book spines, shelving, and signage create abundant photometric edges at si
 \end{figure*}
 
 \paragraph{Depth-aware background blur.}
-To illustrate downstream impact, we blend the RGB image with a Gaussian-blurred copy ($\sigma=6$ px) via the metric focus ramp $\alpha=\operatorname{clip}((d-1.5\,\mathrm{m})/1.5\,\mathrm{m},0,1)$. Inside the magnified tabletop crop of Fig.~\ref{fig:app}, mean blur weight drops from 0.353 under raw UniDepthV2 depth to 0.290 under official \texttt{four\_13\_gpu} depth: both smoothly defocus distant shelving while refined metric depth keeps foreground book stacks crisper. This gain reflects combined scale calibration, recurrent correction, and boundary warping; NYU supplies no ground-truth bokeh target.
+To illustrate downstream impact, we blend the RGB image with a Gaussian-blurred copy ($\sigma=6$ px) via the metric focus ramp $\alpha=\operatorname{clip}((d-1.5\,\mathrm{m})/1.5\,\mathrm{m},0,1)$. Inside the magnified tabletop crop of Fig.~\ref{fig:app}, mean blur weight drops from 0.353 under raw UniDepthV2 depth to 0.290 under our full model (Ours): both smoothly defocus distant shelving while refined metric depth keeps foreground book stacks crisper. This gain reflects combined scale calibration, recurrent correction, and boundary warping; NYU supplies no ground-truth bokeh target.

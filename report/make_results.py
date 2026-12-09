@@ -21,8 +21,8 @@ TABLE_ROWS = [
     ("raw", NYU_EFF, "raw", "Pretrained UniDepthV2 ViT-S", "34.18", False, False),
     ("calibrated", NYU_EFF, "calibrated", "+ Global scale ($s=0.938853$)", "34.18", False, False),
     ("base", NYU_EFF, "base", "+ Frozen 4-step base", "34.57", False, False),
-    ("four_13", NYU_EFF, "four_13", "+ Distilled student + GPU warp (official)", "34.81", True, False),
-    ("fm_13", NYU_LEG, "fm_13", "Online SAM + CPU geom. (quality ref.)", "128.43", False, True),
+    ("four_13", NYU_EFF, "four_13", "+ Distilled student + GPU warp (Ours)", "34.81", True, False),
+    ("fm_13", NYU_LEG, "fm_13", "Online-SAM reference (CPU geom.)", "128.43", False, True),
     ("nosam_fm_13", NYU_LEG, "nosam_fm_13", "Base + FM without masks", "34.69", False, False),
     ("four_13_unadapted", NYU_EFF, "four_13_unadapted", "Distilled student + unadapted head", "34.81", False, False),
     ("four_13_cpu", NYU_EFF, "four_13_cpu", "Distilled student + CPU geometry", "34.81", False, False),
@@ -86,7 +86,7 @@ def intervals():
         ("four_13_unadapted", "Unadapted head"),
         ("four_13_cpu", "CPU geometry"),
         ("single_13", "1-step base + distilled"),
-        ("fm_13", "Online SAM teacher"),
+        ("fm_13", "Online-SAM reference"),
     ]
     for control, name in controls:
         r = pairs["four_13", control, "canny_edge_f1"]

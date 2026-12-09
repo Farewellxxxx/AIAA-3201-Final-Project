@@ -43,7 +43,7 @@ python part3/run.py evaluate
 python part3/run.py benchmark
 ```
 
-For the legacy online-SAM teacher use `legacy-infer`, `legacy-evaluate`, `legacy-check`, etc. Default and legacy output directories are separated to prevent mixing result families.
+For the legacy online-SAM reference use `legacy-infer`, `legacy-evaluate`, `legacy-check`, etc. Default and legacy output directories are separated to prevent mixing result families.
 
 ---
 
@@ -58,8 +58,8 @@ All static-depth rows below share the exact same 654 official NYU Depth V2 test 
 | Pretrained UniDepthV2 ViT-S (raw, zero-shot) | 34.18 | 0.114544 | 0.39887 | 89.217 | 0.15354 | 0.52022 | 0.47847 |
 | + Global scale (training-only, `s = 0.938853`) | 34.18 | 0.101643 | 0.39639 | 89.630 | 0.13995 | 0.52022 | 0.47847 |
 | + Frozen 4-step recurrent base (`base`) | 34.57 | 0.098891 | 0.38067 | 90.465 | 0.13827 | 0.52075 | 0.48057 |
-| **+ Distilled student + GPU warp (`four_13_gpu`, official)** | **34.81** | **0.098683** | **0.37996** | **90.477** | **0.13670** | **0.52363** | **0.48826** |
-| Online SAM + CPU geom. (`fm_13`, quality ref.) | 128.43 | 0.098653 | 0.37989 | 90.474 | 0.13650 | 0.52411 | 0.48788 |
+| **+ Distilled student + GPU warp (Ours, `four_13_gpu`)** | **34.81** | **0.098683** | **0.37996** | **90.477** | **0.13670** | **0.52363** | **0.48826** |
+| Online-SAM reference (`fm_13`, CPU geom.) | 128.43 | 0.098653 | 0.37989 | 90.474 | 0.13650 | 0.52411 | 0.48788 |
 | Base + FM without masks (`nosam_fm_13`) | 34.69 | 0.098763 | 0.38016 | 90.472 | 0.13732 | 0.52176 | 0.48494 |
 | Distilled student + unadapted head (`four_13_unadapted`) | 34.81 | 0.098768 | 0.38019 | 90.472 | 0.13736 | 0.52237 | 0.48531 |
 | Distilled student + CPU geometry (`four_13_cpu`) | 34.81 | 0.098683 | 0.37996 | 90.477 | 0.13670 | 0.52363 | 0.48826 |
@@ -89,14 +89,14 @@ Static-depth timings use 12 fixed NYU images after 2 warmups, resident weights, 
 | StereoSGBM (15 pairs) | — | AMD EPYC 7763 (4 CPU threads) | Native `trainQ` grayscale | 33.4 | — |
 | UniDepthV2 ViT-S (raw) | 34.18 | RTX A6000 (FP16 autocast) | `490 × 644` | 55.5 | 491 |
 | Distilled 1-step + GPU (`single_13`) | 34.81 | RTX A6000 (FP16 backbone + FP32 refiner) | `490 × 644` | 72.9 | 498 |
-| **Distilled 4-step + GPU (`four_13_gpu`, official)** | **34.81** | **RTX A6000 (FP16 backbone + FP32 refiner)** | **`490 × 644`** | **94.1** | **498** |
+| **Distilled 4-step + GPU (Ours, `four_13_gpu`)** | **34.81** | **RTX A6000 (FP16 backbone + FP32 refiner)** | **`490 × 644`** | **94.1** | **498** |
 | Distilled 4-step + CPU (`four_13_cpu`) | 34.81 | RTX A6000 + CPU geometry | `490 × 644` | 189.8 | 498 |
 | No-SAM + 4-step + CPU (`nosam_fm_13`) | 34.69 | RTX A6000 + CPU geometry | `490 × 644` | 296.9 | 494 |
-| Online SAM + 4-step + CPU (`fm_13`) | 128.43 | RTX A6000 + SAM ViT-B + SLIC | `490 × 644` + `1024 × 1024` | 2,395.8 | 2,236 |
+| Online-SAM reference (`fm_13`, CPU geom.) | 128.43 | RTX A6000 + SAM ViT-B + SLIC | `490 × 644` + `1024 × 1024` | 2,395.8 | 2,236 |
 | Depth Anything V2 Small (video) | — | RTX A6000 (FP16 autocast) | `294 × 518` | 40.6 | 226 |
 | Video Depth Anything Small (offline) | — | RTX A6000 (FP16, 32-frame window) | `294 × 518` | 59.1 | 1,259 |
 
-Compared with the online-SAM teacher on the exact same school RTX A6000, `four_13_gpu` delivers a **25.5×** end-to-end speedup (**60×** post-processing speedup: `38.9 ms` vs. `2,337.4 ms`; GPU geometry alone cuts post-processing **3.0×** over CPU geometry `117.3 ms`), **73%** fewer parameters, and **78%** lower peak GPU memory. Full timing metadata are recorded in [efficiency_efficient/](results/school_a6000/efficiency_efficient/), [stereo/timing.json](results/school_a6000/stereo/timing.json), and [video/timing_repeat/](results/school_a6000/video/timing_repeat/).
+Compared with the online-SAM reference on the exact same school RTX A6000, our full model (`four_13_gpu`) delivers a **25.5×** end-to-end speedup (**60×** post-processing speedup: `38.9 ms` vs. `2,337.4 ms`; GPU geometry alone cuts post-processing **3.0×** over CPU geometry `117.3 ms`), **73%** fewer parameters, and **78%** lower peak GPU memory. Full timing metadata are recorded in [efficiency_efficient/](results/school_a6000/efficiency_efficient/), [stereo/timing.json](results/school_a6000/stereo/timing.json), and [video/timing_repeat/](results/school_a6000/video/timing_repeat/).
 
 *(On our development RTX 5060 Ti node, the same `four_13_gpu` model achieved `0.098662` AbsRel / `0.523655` Canny F1 at `49.45 ms` vs. `684.25 ms` for online SAM — a `13.8×` same-GPU speedup; see [results/part3_efficient/README.md](results/part3_efficient/README.md).)*
 

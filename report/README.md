@@ -1,9 +1,9 @@
 # Report versions
 
 `Project3_Final_Report.pdf` and its LaTeX sources (`main.tex` and included sections)
-now describe the **official distilled four-step GPU model (`four_13_gpu`)** evaluated
+now describe our **distilled four-step GPU pipeline (Ours; CLI model `four_13_gpu`)** evaluated
 end-to-end on the **unified school RTX A6000 node** alongside all five controlled PR #5
-ablations (online-SAM teacher reference, mask-free, unadapted head, CPU geometry, and
+ablations (online-SAM reference, mask-free, unadapted head, CPU geometry, and
 1-step base across three head seeds, plus archived online-SAM regression controls) as well
 as Part 1 stereo and Part 1–2 video results.
 

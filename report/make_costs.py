@@ -21,10 +21,10 @@ def main():
     nyu_specs = [
         ("raw", "UniDepthV2 ViT-S (raw)", False),
         ("single_gpu", "Distilled 1-step + GPU", False),
-        ("four_gpu", "Distilled 4-step + GPU", True),
+        ("four_gpu", "Distilled 4-step + GPU (Ours)", True),
         ("four_cpu", "Distilled 4-step + CPU", False),
         ("nosam_original", "No-SAM + 4-step + CPU", False),
-        ("original", "Online SAM + 4-step + CPU", False),
+        ("original", "Online-SAM reference (CPU)", False),
     ]
     for key, label, bold in nyu_specs:
         item = eff[key]
