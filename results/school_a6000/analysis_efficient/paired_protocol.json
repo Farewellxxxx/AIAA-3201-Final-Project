@@ -1,0 +1,49 @@
+{
+  "official_images": 654,
+  "scene_count": 215,
+  "min_images_per_scene": 1,
+  "max_images_per_scene": 11,
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261207,
+    "interval": "2.5th and 97.5th percentiles of paired image-weighted mean differences",
+    "unit": "NYU scenes sampled uniformly with replacement",
+    "scope": "Sampling uncertainty over test scenes conditional on fixed trained checkpoints."
+  },
+  "shared_input_audit_max_abs_diff": {
+    "raw": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "boundary_absrel": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "edge_accuracy_px": 0.0,
+      "edge_completeness_px": 0.0,
+      "RGB_only_false_edge_fraction": 0.0
+    },
+    "calibrated": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "boundary_absrel": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "edge_accuracy_px": 0.0,
+      "edge_completeness_px": 0.0,
+      "RGB_only_false_edge_fraction": 0.0
+    }
+  },
+  "gpu_vs_cpu_base_mean_diff": {
+    "absrel": -1.0003093171666895e-06,
+    "rmse": -1.1404757656572362e-06,
+    "delta1": 3.461133775125583e-07,
+    "boundary_absrel": -1.0521782637019338e-06,
+    "canny_edge_f1": -2.1530248192867277e-06,
+    "hard_edge_f1": 1.67184173074336e-07,
+    "edge_accuracy_px": 1.4996967352630087e-05,
+    "edge_completeness_px": 2.4791895157662283e-05,
+    "RGB_only_false_edge_fraction": -3.048755442151787e-06
+  },
+  "primary_official_model": "four_13"
+}

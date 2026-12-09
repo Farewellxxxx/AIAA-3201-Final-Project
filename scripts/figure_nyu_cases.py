@@ -60,32 +60,38 @@ def load_depth(directory, method, image_id):
     return depth
 
 
-def case_figure(data, predictions, scores, output):
-    fig = plt.figure(figsize=(11.3, 4.65))
-    grid = fig.add_gridspec(3, 6, left=.035, right=.998, top=.934, bottom=.094,
-                            hspace=.027, wspace=.025)
-    headers = ["RGB", "Filled GT", "Frozen base", "Final", "Base edges", "Final edges"]
+def case_figure(data, predictions, scores, output, base_method="base", final_method="four_13"):
+    fig = plt.figure(figsize=(14.4, 4.55))
+    grid = fig.add_gridspec(3, 8, left=.026, right=.998, top=.930, bottom=.105,
+                            hspace=.028, wspace=.024)
+    headers = ["RGB", "Filled GT", "UniDepthV2", "Frozen base", "Final",
+               "Raw edges", "Base edges", "Final edges"]
     rows = []
+    depth_cols = (1, 2, 3, 4)
     for row, (i, box) in enumerate(CASES.items()):
         rgb = data["images"][i].transpose(2, 1, 0).copy()
         gt = data["depths"][i].T.copy()
         valid = mask(gt)
-        maps = {name: load_depth(predictions, name, i) for name in ("base", "fm_13")}
+        maps = {
+            "raw": load_depth(predictions, "raw", i),
+            "base": load_depth(predictions, base_method, i),
+            "final": load_depth(predictions, final_method, i),
+        }
         gt_edges = canny(gt, valid)
-        panels = [rgb, gt, maps["base"], maps["fm_13"]]
-        for method in maps:
-            pred_edges = canny(maps[method], valid)
+        panels = [rgb, gt, maps["raw"], maps["base"], maps["final"]]
+        for key in ("raw", "base", "final"):
+            pred_edges = canny(maps[key], valid)
             panels.append(crop(overlay(rgb, gt_edges, pred_edges), box))
         for col, array in enumerate(panels):
             ax = fig.add_subplot(grid[row, col])
-            if col in (1, 2, 3):
+            if col in depth_cols:
                 im = ax.imshow(array, cmap="viridis", vmin=0, vmax=10, interpolation="nearest")
             else:
-                ax.imshow(array, interpolation="nearest" if col >= 4 else "antialiased")
+                ax.imshow(array, interpolation="nearest" if col >= 5 else "antialiased")
             if col == 0:
                 mark_crop(ax, box)
-                ax.text(-.045, .5, f"ID {i}", rotation=90, va="center", ha="right",
-                        transform=ax.transAxes, fontsize=10, fontweight="medium")
+                ax.text(-.055, .5, f"ID {i}", rotation=90, va="center", ha="right",
+                        transform=ax.transAxes, fontsize=10.5, fontweight="medium")
             if row == 0:
                 ax.set_title(headers[col], fontsize=11.5, pad=4)
             ax.axis("off")
@@ -93,36 +99,37 @@ def case_figure(data, predictions, scores, output):
         rows.append({"id": i, "scene": scene, "crop_xywh": list(box),
                      "metrics": {m: {k: float(scores[m][i][k]) for k in
                                      ("absrel", "rmse", "canny_edge_f1", "hard_edge_f1")} for m in scores}})
-    cb_ax = fig.add_axes([.216, .064, .328, .016])
+    # Center colorbar under the four depth columns (cols 1..4) and legend under the three edge columns (cols 5..7).
+    cb_ax = fig.add_axes([.210, .068, .355, .017])
     cb = fig.colorbar(im, cax=cb_ax, orientation="horizontal", ticks=[0, 2, 4, 6, 8, 10])
-    cb.ax.tick_params(labelsize=8, length=2, pad=1)
+    cb.ax.tick_params(labelsize=8.5, length=2, pad=1)
     cb.outline.set_visible(False)
-    cb.ax.set_xlabel("Metric depth (m)", fontsize=9, labelpad=1)
+    cb.ax.set_xlabel("Metric depth (m)", fontsize=9.5, labelpad=1)
     handles = [Line2D([0], [0], color=c, lw=3, label=label)
                for label, c in [("GT", GT_COLOR), ("Prediction", PRED_COLOR), ("Overlap", "#888888")]]
     # Both maps occupying the exact same pixel are white on the dark zoom panels.
     handles[-1] = Line2D([0], [0], lw=0, marker="s", markersize=6,
                          markerfacecolor=MATCH_COLOR, markeredgecolor="#888888", label="Both")
-    fig.legend(handles=handles, loc="center", bbox_to_anchor=(.827, .054), frameon=False,
-               ncol=3, handlelength=1.05, columnspacing=.95, handletextpad=.38, fontsize=9)
-    fig.savefig(output / "nyu_cases.png", dpi=210, facecolor="white")
+    fig.legend(handles=handles, loc="center", bbox_to_anchor=(.816, .056), frameon=False,
+               ncol=3, handlelength=1.05, columnspacing=.95, handletextpad=.38, fontsize=9.5)
+    fig.savefig(output / "nyu_cases.png", dpi=240, facecolor="white")
     plt.close(fig)
     return rows
 
 
-def application_figure(data, predictions, output):
+def application_figure(data, predictions, output, final_method="four_13"):
     frame = data["images"][APPLICATION_ID].transpose(2, 1, 0).copy()
     focus_m, ramp_m, sigma_px = 1.5, 1.5, 6.
     soft = cv2.GaussianBlur(frame, (0, 0), sigma_px).astype(np.float32)
     rendered, mix = {}, {}
-    for method in ("raw", "fm_13"):
+    for key, method in (("raw", "raw"), ("final", final_method)):
         depth = load_depth(predictions, method, APPLICATION_ID)
-        mix[method] = np.clip((depth - focus_m) / ramp_m, 0, 1)
-        alpha = mix[method][:, :, None]
-        rendered[method] = np.rint((1 - alpha) * frame + alpha * soft).astype(np.uint8)
+        mix[key] = np.clip((depth - focus_m) / ramp_m, 0, 1)
+        alpha = mix[key][:, :, None]
+        rendered[key] = np.rint((1 - alpha) * frame + alpha * soft).astype(np.uint8)
     fig, axes = plt.subplots(2, 3, figsize=(7.5, 3.85))
     fig.subplots_adjust(left=.003, right=.997, top=.914, bottom=.005, hspace=.027, wspace=.018)
-    for col, (panel, name) in enumerate(zip((frame, rendered["raw"], rendered["fm_13"]),
+    for col, (panel, name) in enumerate(zip((frame, rendered["raw"], rendered["final"]),
                                              ("Input RGB", "Raw-depth blur", "Final-depth blur"))):
         axes[0, col].imshow(panel)
         axes[0, col].set_title(name, fontsize=12, pad=3)
@@ -133,32 +140,36 @@ def application_figure(data, predictions, output):
             ax.axis("off")
     fig.savefig(output / "nyu_application.png", dpi=220, facecolor="white")
     plt.close(fig)
-    difference = np.abs(mix["fm_13"] - mix["raw"])
+    difference = np.abs(mix["final"] - mix["raw"])
     return {"id": APPLICATION_ID, "crop_xywh": list(APPLICATION_CROP), "focus_m": focus_m,
-            "ramp_m": ramp_m, "gaussian_sigma_px": sigma_px,
+            "ramp_m": ramp_m, "gaussian_sigma_px": sigma_px, "final_method": final_method,
             "formula": "alpha = clip((depth_m - focus_m) / ramp_m, 0, 1); output = (1-alpha)*RGB + alpha*Gaussian(RGB).",
             "comparison": "Raw backbone vs complete supervised pipeline on the same RGB. Fixed absolute distances; no normalization or GT.",
             "full_frame_mean_abs_alpha_difference": float(difference.mean()),
             "crop_mean_abs_alpha_difference": float(crop(difference, APPLICATION_CROP).mean()),
-            "crop_mean_alpha": {k: float(crop(v, APPLICATION_CROP).mean()) for k, v in mix.items()}}
+            "crop_mean_alpha": {"raw": float(crop(mix["raw"], APPLICATION_CROP).mean()),
+                                final_method: float(crop(mix["final"], APPLICATION_CROP).mean())}}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--predictions", type=Path, required=True)
-    parser.add_argument("--scores", type=Path, default=ROOT / "results/school_a6000/nyu")
+    parser.add_argument("--scores", type=Path, default=ROOT / "results/school_a6000/nyu_efficient")
     parser.add_argument("--output", type=Path, default=ROOT / "results/school_a6000/figures")
+    parser.add_argument("--base-method", default="base")
+    parser.add_argument("--final-method", default="four_13")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     scores = {}
-    for method in ("raw", "base", "fm_13"):
+    for method in ("raw", args.base_method, args.final_method):
         with (args.scores / f"{method}.csv").open(encoding="utf-8", newline="") as stream:
             scores[method] = {int(r["id"]): r for r in csv.DictReader(stream)}
     with h5py.File(args.data / "nyu_depth_v2_labeled.mat", "r") as data:
-        cases = case_figure(data, args.predictions, scores, args.output)
-        application = application_figure(data, args.predictions, args.output)
+        cases = case_figure(data, args.predictions, scores, args.output, args.base_method, args.final_method)
+        application = application_figure(data, args.predictions, args.output, args.final_method)
     record = {"cases": cases, "application": application,
+              "base_method": args.base_method, "final_method": args.final_method,
               "selection": "Three cases retained from the original Part 2 raw-baseline difficult-case analysis (three highest AbsRel from distinct scenes in that earlier run).",
               "edge_overlay": "Canny per production scoring, GT cyan, predicted amber, exact pixel overlap white. Zooms show undilated contours; formal F1 has a 2 px tolerance.",
               "depth_display_limits_m": [0, 10]}

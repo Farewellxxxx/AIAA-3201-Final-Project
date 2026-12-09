@@ -1,0 +1,15 @@
+{
+  "official_model": "four_13_gpu",
+  "alpha": 0.5,
+  "base_steps": 4,
+  "FM_NFE": 1,
+  "student_parameters": 118739,
+  "head_parameters": 119714,
+  "zero_identity": true,
+  "bounded_displacement": true,
+  "protected_identity": true,
+  "CPU_GPU_band_audited": true,
+  "split_disjoint": true,
+  "scale_train_only": true,
+  "SAM_imported": false
+}

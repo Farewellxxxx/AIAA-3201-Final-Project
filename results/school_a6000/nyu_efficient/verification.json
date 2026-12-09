@@ -1,0 +1,41 @@
+{
+  "evaluation": "Independent rescore on school RTX A6000 float32 predictions and NYU ground truth",
+  "official_test_images": 654,
+  "methods": [
+    "base",
+    "four_13",
+    "single_13"
+  ],
+  "predictions_verified": 1962,
+  "per_image_values_checked": 11772,
+  "numpy": "1.26.4",
+  "opencv": "4.11.0",
+  "per_method_max_abs_difference": {
+    "base": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    },
+    "four_13": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    },
+    "single_13": {
+      "absrel": 0.0,
+      "rmse": 0.0,
+      "delta1": 0.0,
+      "canny_edge_f1": 0.0,
+      "hard_edge_f1": 0.0,
+      "boundary_absrel": 0.0
+    }
+  },
+  "max_abs_difference": 0.0,
+  "rows_follow_official_split_order": true
+}

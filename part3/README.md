@@ -105,5 +105,4 @@ python part3/run.py benchmark --methods raw original nosam_original four_cpu fou
 | `SAM_SOURCE` / `SAM_WEIGHT` | 历史SAM路径 | 仅教师生成和原SAM对照 |
 
 数据、全量缓存、foundation权重与驱动库不进入Git。
-现有 `report/Project3_Final_Report.pdf` 是原SAM学校实验的历史报告；新模型文档和21页比较附录
-另行提供，不能把该附录当成课程6–8页报告。详见 [报告版本](../report/README.md)。
+正式课程报告 [report/Project3_Final_Report.pdf](../report/Project3_Final_Report.pdf) 已统一更新为学校 RTX A6000 上的官方模型 `four_13_gpu` 全量实验结果；RTX 5060 Ti 开发期 21 页比较附录仅作为补充记录，详见 [报告版本](../report/README.md)。

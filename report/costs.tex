@@ -1,19 +1,19 @@
-\input{tables/cost-numbers}
 \begin{table}[t]
-\centering\small
-\begin{tabular}{lrr}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrr}
 \toprule
-Method & Time (ms) & Peak (MiB)\\
+Method & Params (M) & Time (ms) & Peak (MiB)\\
 \midrule
 \inputrows{tables/costs.tex}
 \bottomrule
 \end{tabular}
-\caption{Measured school-node computational cost per stereo pair, NYU image, or source video frame. Peak GPU memory reports maximum PyTorch memory allocated during each isolated run; StereoSGBM runs on CPU.}
+\caption{Measured \runDevice{} computational cost per stereo pair, NYU image, or source video frame. Bold marks the official model (\texttt{four\_13\_gpu}). Peak GPU memory reports maximum PyTorch memory allocated per isolated fresh process; StereoSGBM runs on CPU (4 threads).}
 \label{tab:costs}
 \end{table}
 
-Table~\ref{tab:costs} reports end-to-end runtime and memory footprints measured on the school RTX A6000 (PyTorch 2.7.1, CUDA 12.8). NYU models ingest $480\times640$ RGB images and output $480\times640$ float32 metric depth maps, with observed internal encoder resolutions of \netInputs{} for UniDepthV2 and \samInputs{} for SAM ViT-B; both backbones execute under native FP16 autocast while the lightweight metric refiners run in FP32. Each variant is benchmarked in a fresh process with resident weights, warmed up on \warmImages{} images, and summarized by the median wall time over \timedImages{} held-out test images from in-memory RGB to CPU-resident float32 depth (with CUDA synchronization and fresh segmentation per image, excluding disk I/O and scoring).
+Table~\ref{tab:costs} reports end-to-end runtime, parameter count, and peak GPU allocation on the \runDevice{} (PyTorch 2.7.1, CUDA 12.8). All NYU variants ingest $480\times640$ RGB and return $480\times640$ float32 metric depth (observed internal encoder inputs \netInputs{} for UniDepthV2 and \samInputs{} for online SAM ViT-B; FP16 autocast backbones, FP32 refiners). Each variant runs in a fresh process with resident weights, warmed on \warmImages{} images and summarized by median wall time over \timedImages{} held-out test images from in-memory RGB to CPU float32 depth (CUDA-synchronized, no prediction or mask caches, excluding disk I/O and scoring).
 
-The complete mask-guided pipeline has a median latency of \fullMedianMS{} ms (90th percentile \fullPninety{} ms), with \segmentMS{} ms spent on mask partitioning (SAM ViT-B, SLIC fallback, and merging). This segmentation overhead explains why pairing a compact 120K-parameter warp network with foundation masks incurs high end-to-end latency; disabling mask guidance cuts median latency nearly tenfold while changing which boundaries may move.
+Eliminating online SAM ViT-B (93.74M parameters, \segmentMS{} ms median) and moving bounded-band geometry onto GPU transforms deployment cost: official \texttt{four\_13\_gpu} runs in \fullMedianMS{} ms median (\fullPninety{} ms p90; only \fullPostMS{} ms post-processing) at 498 MiB peak memory and 34.81M parameters—a \speedupFactor$\times$ end-to-end speedup (\postSpeedup$\times$ in post-processing), \memDropPct\% peak VRAM reduction, and \paramDropPct\% parameter reduction relative to online SAM (\origMedianMS{} ms, 2,236 MiB, 128.43M). Keeping geometry on GPU cuts post-processing latency \gpuGeomSpeedup$\times$ compared with \texttt{four\_13\_cpu} (\fourCpuPostMS{} ms post, \fourCpuMS{} ms total), while the 1-step base further trims total latency to \singleMedianMS{} ms at the boundary cost documented in Table~\ref{tab:nyu}.
 
-For video, FP16 timing covers inference and assembly of all 70 output frames after warm-up (one frame for DA V2; one 32-frame prefix for VDA), divided by source frames for amortized offline latency alongside peak live GPU allocation across sequential windows (from zero initial utilization on the shared A6000). StereoSGBM CPU timings use four threads on an AMD EPYC 7763, averaging scene medians over five timed calls after one untimed warm-up per resident grayscale pair.
+For video, FP16 timing covers all 70 output frames after warm-up (one frame for DA V2; one 32-frame prefix for VDA), amortized per source frame alongside peak GPU allocation. StereoSGBM uses four AMD EPYC 7763 CPU threads, averaging scene medians over five timed runs after one warm-up.

@@ -1,7 +1,10 @@
-StereoSGBM (CPU) & 33.4 & --- \\
-UniDepthV2 & 45.9 & 486 \\
-Full without masks & 185.4 & 491 \\
-Full pipeline & 1676.0 & 2,233 \\
+StereoSGBM (CPU) & --- & 33.4 & --- \\
+UniDepthV2 ViT-S (raw) & 34.18 & 55.5 & 491 \\
+Distilled 1-step + GPU & 34.81 & 72.9 & 498 \\
+\textbf{Distilled 4-step + GPU} & 34.81 & 94.1 & 498 \\
+Distilled 4-step + CPU & 34.81 & 189.8 & 498 \\
+No-SAM + 4-step + CPU & 34.69 & 296.9 & 494 \\
+Online SAM + 4-step + CPU & 128.43 & 2395.8 & 2,236 \\
 \midrule
-DA V2 Small & 40.6 & 226 \\
-VDA Small (offline) & 59.1 & 1,259 \\
+DA V2 Small (video) & --- & 40.6 & 226 \\
+VDA Small (offline) & --- & 59.1 & 1,259 \\

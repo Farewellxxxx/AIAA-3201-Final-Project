@@ -1,17 +1,17 @@
 \subsection{Where depth remains difficult}
 
 \paragraph{Ambiguous appearance (study, ID 468).}
-At the back of the study sits a brightly lit doorway-like opening where the filled ground truth exhibits sharp depth jumps across visually uniform RGB regions. AbsRel drops from \StudyRaw{} (raw) to \StudyBase{} (base) and \StudyFinal{} (final), yet the inset reveals that the interior doorway divisions appear only in the reference depth. Shifting a single adjacent vertical contour leaves this large omitted transition unresolved, and the monocular view alone cannot conclusively determine whether the surface is reflective.
+At the rear of the study sits a brightly lit doorway opening whose filled ground truth exhibits sharp depth jumps across visually uniform RGB regions. AbsRel drops from \StudyRaw{} (raw UniDepthV2) to \StudyBase{} (base) and \StudyFinal{} (final), yet the Raw, Base, and Final edge overlays in Fig.~\ref{fig:cases} confirm that the omitted interior doorway transitions never appear in any predicted contour; shifting an adjacent vertical edge cannot reconstruct missing geometry.
 
 \paragraph{Thin furniture and high contrast (bedroom, ID 516).}
-Dark furniture sits directly in front of a strongly backlit window and curtains, causing narrow foreground elements to wash out in the coarse depth prediction. Although the warp slightly refines the chair's upper contour, its slender support legs remain absent. AbsRel progresses from \BedroomRaw{} (raw) to \BedroomBase{} (base) and \BedroomFinal{} (final), underscoring that a four-pixel normal warp cannot recover missing thin geometry or correct room-scale depth bias.
+Dark furniture stands directly before a backlit window and curtains. Comparing \emph{Raw edges} against \emph{Base} and \emph{Final edges} in Fig.~\ref{fig:cases} reveals that raw UniDepthV2 introduces a spurious depth contour around the backlit lampshade, which recurrent base correction removes, while the distilled warp further tightens the upper chair silhouette (Canny F1 rises from 0.338 raw / 0.334 base to 0.344 final; AbsRel \BedroomRaw{} $\to$ \BedroomBase{} $\to$ \BedroomFinal{}). Still, narrow support legs remain washed out and unrecoverable by a 4-px warp.
 
 \paragraph{Repeated edges (bookstore, ID 87).}
-Dense rows of book spines, shelving, signs, and shoppers produce abundant photometric edges at nearly identical physical distances, while the ground-truth sensor map drops sharply behind the foreground display table. Class-agnostic segmentation contours readily latch onto printed covers or signage lacking any real depth discontinuity. Although the full pipeline trims AbsRel from \BooksBase{} (base) to \BooksFinal{}, substantial error persists. These three examples were retained from the initial baseline analysis as the highest raw-AbsRel failures from distinct scenes and serve as qualitative diagnostics rather than category prevalence estimates.
+Dense book spines, shelving, and signage create abundant photometric edges at similar physical distances while ground truth drops sharply behind the display table. Although the full pipeline cuts AbsRel from \BooksRaw{} (raw) and \BooksBase{} (base) to \BooksFinal{}, large background underestimation persists. These three examples were retained from the initial baseline analysis as the highest raw-AbsRel failures from distinct scenes and serve as qualitative diagnostics rather than prevalence estimates.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{../results/school_a6000/figures/nyu_application.png}
-\caption{Controlled depth-aware background blur on NYU bookstore ID 87 (school A6000). Using identical blur parameters, the renderer takes raw UniDepthV2 depth (center) versus final refined depth (right), with the lower row magnifying the outlined foreground tabletop.}
+\caption{Controlled depth-aware background blur on NYU bookstore ID 87 (\runDevice{}). With identical blur parameters, rendering uses raw UniDepthV2 depth (center) versus official \texttt{four\_13\_gpu} depth (right), magnifying the outlined tabletop below.}
 \label{fig:app}
 \end{figure}
 
@@ -28,4 +28,4 @@ Dense rows of book spines, shelving, signs, and shoppers produce abundant photom
 \end{figure*}
 
 \paragraph{Depth-aware background blur.}
-To illustrate downstream impact, we composite the input RGB image with a Gaussian-blurred copy ($\sigma=6$ pixels) using a linear metric focus ramp $\alpha=\operatorname{clip}((d-1.5\,\mathrm{m})/1.5\,\mathrm{m},0,1)$. Inside the magnified tabletop crop of Fig.~\ref{fig:app}, mean blur weight drops from 0.353 under raw depth to 0.289 under final depth: both outputs smoothly defocus the distant shelving, while the refined depth preserves crisper detail across the foreground book stacks. Note that this gain reflects the combined effect of scale calibration, recurrent refinement, and boundary warping; NYU itself supplies no ground-truth bokeh target.
+To illustrate downstream impact, we blend the RGB image with a Gaussian-blurred copy ($\sigma=6$ px) via the metric focus ramp $\alpha=\operatorname{clip}((d-1.5\,\mathrm{m})/1.5\,\mathrm{m},0,1)$. Inside the magnified tabletop crop of Fig.~\ref{fig:app}, mean blur weight drops from 0.353 under raw UniDepthV2 depth to 0.290 under official \texttt{four\_13\_gpu} depth: both smoothly defocus distant shelving while refined metric depth keeps foreground book stacks crisper. This gain reflects combined scale calibration, recurrent correction, and boundary warping; NYU supplies no ground-truth bokeh target.

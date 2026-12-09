@@ -1,14 +1,15 @@
 \begin{table}[t]
-\centering\small
+\centering\footnotesize
+\setlength{\tabcolsep}{3.8pt}
 \begin{tabular}{lrr}
 \toprule
-Control & $\Delta$F1 & 95\% interval\\
+Control & $\Delta$F1 & 95\% CI\\
 \midrule
 \inputrows{tables/intervals.tex}
 \bottomrule
 \end{tabular}
-\caption{Paired Canny F1 differences (primary model minus control) on the school A6000 run. We cluster-bootstrap \scenesCount{} whole NYU test scenes with replacement \nResamples{} times, preserving intra-scene pairs and weighting sampled images equally, conditioned on the frozen checkpoints.}
+\caption{Paired Canny F1 differences (official \texttt{four\_13\_gpu} minus control) on the \runDevice{} run. We cluster-bootstrap \scenesCount{} whole NYU test scenes \nResamples{} times with replacement, preserving intra-scene pairing conditioned on frozen checkpoints.}
 \label{tab:pairs}
 \end{table}
 
-Table~\ref{tab:pairs} contextualizes these modest mean shifts against scene-level sampling uncertainty. On average, the zero-gate protected region covers \protectedPct\% of valid pixels, and within the active band the mean predicted displacement is only \activeMove{} pixels. Relative to the frozen base, the mean distance from predicted Canny edges to the nearest reference edge improves by \localizationDelta{} px (tighter localization of retained edges), while the reverse distance shifts by \completenessDelta{} px (slightly lower reference coverage, distances capped at 10 px).
+Table~\ref{tab:pairs} confirms that the zero-gate protected region covers \protectedPct\% of valid pixels on average, with mean active-band displacement \activeMove{} px. Relative to the frozen base, predicted-to-GT edge distance tightens by $\localizationDelta{}$ px while reverse distance shifts by $\completenessDelta{}$ px (distances capped at 10 px).

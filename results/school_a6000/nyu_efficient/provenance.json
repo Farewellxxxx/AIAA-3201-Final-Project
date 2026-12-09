@@ -1,0 +1,47 @@
+{
+  "timestamp_utc": "2026-12-08T18:41:08Z",
+  "hostname": "ddcloud-icZMozpoz5",
+  "gpu": "NVIDIA RTX A6000",
+  "cuda_visible_devices": "0",
+  "python": "3.10.12",
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "numpy": "1.26.4",
+  "opencv": "4.11.0",
+  "base_commit": "a3ffe203ec4ffa46595b6cf9799bef98cfb84a0f",
+  "official_model": "four_13_gpu",
+  "weights_manifest": {
+    "single_13.pt": {
+      "bytes": 487768,
+      "sha256": "9caad53aaa1602af6cfa8546bca2d27886ce569f314350810aed2aa41439f12e"
+    },
+    "single_37.pt": {
+      "bytes": 487768,
+      "sha256": "121093a92ad15c92d45d335d8308bbbf11310a60a22209b62f3156c76301633b"
+    },
+    "four_13.pt": {
+      "bytes": 487198,
+      "sha256": "b309dbf3512b077296b91665a80346282661cf4dff7b8476e5764bbead58c197"
+    },
+    "student.pt": {
+      "bytes": 482657,
+      "sha256": "2c9e6dcc09bc768f8fb4192319c4a26458e7f260c99cc7bc6c07f81fce875f17"
+    },
+    "single_73.pt": {
+      "bytes": 487768,
+      "sha256": "4ef336cedf37b934021cc910842fb3c389425d41c45cca3c536f7fdd60596aa3"
+    },
+    "four_73.pt": {
+      "bytes": 487198,
+      "sha256": "a73b7203881f22f12494e442de4f6b785258ce99f49e5937cfe383fc06e9ee1c"
+    },
+    "four_37.pt": {
+      "bytes": 487198,
+      "sha256": "bf0ed93c6f829e57eaaa55436560d60174a8e7d69d2593027ada13c5c60d7284"
+    },
+    "base_reg_13.pt": {
+      "bytes": 1570965,
+      "sha256": "0fd501d6b5ac157e89c482d78dffbeb5796d90164010885765b406eb2d91edf2"
+    }
+  }
+}

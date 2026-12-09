@@ -13,42 +13,24 @@ This repository contains the complete, reproducible implementation, trained refi
 
 | Deliverable | Path |
 |---|---|
-| **Original SAM CVPR Report (historical, 8 pages + refs)** | [Project3_Final_Report.pdf](report/Project3_Final_Report.pdf) · [LaTeX Source](report/main.tex) |
-| **Original SAM School RTX A6000 Results (historical)** | [results/school_a6000/](results/school_a6000/) |
-| **Original School Reproduction Guide** | [docs/school-reproduction.md](docs/school-reproduction.md) |
+| **Official CVPR Report (8 pages + refs, unified RTX A6000)** | [Project3_Final_Report.pdf](report/Project3_Final_Report.pdf) · [LaTeX Source](report/main.tex) |
+| **Unified School RTX A6000 Results (official `four_13_gpu` + controls)** | [results/school_a6000/](results/school_a6000/) |
+| **Development Comparison Suite & 21-Page Appendix (RTX 5060 Ti)** | [results/part3_efficient/README.md](results/part3_efficient/README.md) |
+| **School Reproduction Guide** | [docs/school-reproduction.md](docs/school-reproduction.md) |
 | **Part 3 Training, Weights & Commands** | [part3/README.md](part3/README.md) · [official weights manifest](part3/weights/efficient/manifest.json) |
 | **Detailed Part Notes (Archive)** | [Part 1](docs/part1.md) · [Part 2](docs/part2.md) · [Part 3](docs/part3.md) · [Team Handoff](docs/team-handoff.md) |
 | **Third-Party Notices & AI Disclosure** | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [AI_PROMPTS.md](report/AI_PROMPTS.md) |
 
 ---
 
-## Official Part 3 Model: Four-Step Distillation + GPU
+## Official Part 3 Model: Four-Step Distillation + GPU (`four_13_gpu`)
 
-**`four_13_gpu` is the default** for `part3/run.py infer/evaluate/check/benchmark`.
-It keeps the frozen four-step depth corrector, uses a 118,739-parameter student for
-task-specific SAM boundary/support/offset cues, and keeps refinement geometry on GPU.
-SAM is used only to generate training targets. The selected boundary head uses
-one evaluation and development-selected strength 0.5; four steps refer to the base corrector.
+**`four_13_gpu` is the official default** for `part3/run.py infer/evaluate/check/benchmark` and the primary model evaluated in [Project3_Final_Report.pdf](report/Project3_Final_Report.pdf). It keeps the frozen four-step recurrent depth corrector, replaces online SAM + SLIC with a 118,739-parameter task-feature student (`34.81M` total parameters vs. `128.43M` with online SAM), moves bounded-band geometry onto the GPU, and applies a one-evaluation (1-NFE) boundary FM warp at development-selected strength $\alpha = 0.5$. SAM is used solely offline to generate training targets on the NYU training split and is never imported at inference time.
 
-| Same local RTX5060Ti run | AbsRel down | RMSE(m) down | delta1(%) up | Canny F1 up | RGB-to-depth median(ms) down | Peak(MiB) down |
-|---|---:|---:|---:|---:|---:|---:|
-| Raw UniDepthV2 | 0.114530 | 0.398812 | 89.244 | 0.520131 | 19.24 | 489.6 |
-| Original online-SAM pipeline | 0.098634 | 0.379834 | 90.476 | 0.524418 | 684.25 | 2236.2 |
-| **Official distilled four-step + GPU** | **0.098662** | **0.379906** | **90.479** | **0.523655** | **49.45** | **498.2** |
-| Experimental distilled single-step + GPU | 0.098109 | 0.380184 | 90.456 | 0.521014 | 29.83 | 498.2 |
-
-Accuracy uses all 654 official NYU test images. Latency uses 12 fixed images after 2 warmups,
-resident weights, synchronized in-memory RGB to CPU depth, including UniDepth and all
-actual postprocessing. This is a **13.8x** speedup over the same-GPU online-SAM reference;
-parameters fall from 128.43M to 34.81M. **It is not lossless compression:** three head
-seeds lose some Canny F1. This choice balances deployment cost and boundary quality.
-Do not compare these latency values directly with the A6000 table below.
-
-- [Current method and limitations](docs/part3.md)
-- [Official commands](part3/README.md) · [model registry](part3/assets/main_model.json)
-- [All new metrics, statistics and figures](results/part3_efficient/README.md)
-- [Report version status](report/README.md): the existing CVPR PDF describes the old SAM run;
-  the new 21-page comparison appendix is supporting evidence, not the course main report.
+- [Current method and limitations](docs/part3.md) · [Report version status](report/README.md)
+- [Official commands](part3/README.md) · [Model registry](part3/assets/main_model.json)
+- [Unified school RTX A6000 tables, statistics & figures](results/school_a6000/README.md)
+- [RTX 5060 Ti development comparison suite & 21-page appendix](results/part3_efficient/README.md) (supporting evidence; do not mix latency numbers across GPUs)
 
 ![Efficient official pipeline](results/part3_efficient/figures/efficient_pipeline.svg)
 
@@ -61,30 +43,36 @@ python part3/run.py evaluate
 python part3/run.py benchmark
 ```
 
-For the original model use `legacy-infer`, `legacy-evaluate`, `legacy-check`, etc.
-Historical school scripts retain the old method family explicitly. Defaults and
-output directories are separated to prevent mixing old and new result rows.
+For the legacy online-SAM teacher use `legacy-infer`, `legacy-evaluate`, `legacy-check`, etc. Default and legacy output directories are separated to prevent mixing result families.
 
 ---
 
-## Historical Online-SAM Results (School RTX A6000 Node)
+## Unified Authoritative Results (School RTX A6000 Node)
 
-All seven static-depth rows share the exact same 654 official NYU Depth V2 test images, raw RGB-only UniDepthV2 ViT-S predictions, crop `[45:471, 41:601]`, valid ground-truth interval `(0.001, 10)` m, prediction clipping `[0.001, 10]` m, equal per-image averaging, and zero test-set scale fitting. Every per-image metric was independently rescored against float32 predictions with maximum discrepancy `0.0` ([verification.json](results/school_a6000/nyu/verification.json)).
+All static-depth rows below share the exact same 654 official NYU Depth V2 test images, cached raw RGB-only UniDepthV2 ViT-S predictions on the school RTX A6000, Eigen crop `[45:471, 41:601]`, valid ground-truth interval `(0.001, 10)` m, prediction clipping `[0.001, 10]` m, equal per-image averaging, and zero test-set scale fitting. Every per-image metric was independently rescored against float32 predictions with maximum discrepancy `0.0` ([nyu_efficient/verification.json](results/school_a6000/nyu_efficient/verification.json), [nyu/verification.json](results/school_a6000/nyu/verification.json)).
 
 ### 1. NYU Depth V2 Metric Accuracy & Boundary Diagnostics (654 Test Images)
 
-| Method | AbsRel ↓ | RMSE (m) ↓ | δ₁ (%) ↑ | Band AbsRel ↓ | Canny F1 ↑ | Jump F1 ↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| Pretrained UniDepthV2 ViT-S (raw, zero-shot) | 0.114544 | 0.39887 | 89.217 | 0.15354 | 0.52022 | 0.47847 |
-| + Global scale (training-only, `s = 0.938853`) | 0.101643 | 0.39639 | 89.630 | 0.13995 | 0.52022 | 0.47847 |
-| + Frozen recurrent correction (`base`) | 0.098892 | 0.38067 | 90.465 | 0.13827 | 0.52075 | 0.48057 |
-| Base + continued displacement regression | 0.098676 | 0.37994 | 90.473 | 0.13667 | 0.52408 | 0.48748 |
-| Base + unrolled loss only | **0.098604** | **0.37987** | 90.470 | **0.13616** | 0.52293 | 0.48675 |
-| Base + FM without masks (`nosam_fm_13`) | 0.098763 | 0.38016 | 90.472 | 0.13732 | 0.52176 | 0.48494 |
-| **Base + mask-guided FM (`fm_13`, original reference)** | 0.098653 | 0.37989 | **90.474** | 0.13650 | **0.52411** | **0.48788** |
+| Method | Params (M) | AbsRel ↓ | RMSE (m) ↓ | δ₁ (%) ↑ | Band AbsRel ↓ | Canny F1 ↑ | Jump F1 ↑ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Pretrained UniDepthV2 ViT-S (raw, zero-shot) | 34.18 | 0.114544 | 0.39887 | 89.217 | 0.15354 | 0.52022 | 0.47847 |
+| + Global scale (training-only, `s = 0.938853`) | 34.18 | 0.101643 | 0.39639 | 89.630 | 0.13995 | 0.52022 | 0.47847 |
+| + Frozen 4-step recurrent base (`base`) | 34.57 | 0.098891 | 0.38067 | 90.465 | 0.13827 | 0.52075 | 0.48057 |
+| **+ Distilled student + GPU warp (`four_13_gpu`, official)** | **34.81** | **0.098683** | **0.37996** | **90.477** | **0.13670** | **0.52363** | **0.48826** |
+| Online SAM + CPU geom. (`fm_13`, quality ref.) | 128.43 | 0.098653 | 0.37989 | 90.474 | 0.13650 | 0.52411 | 0.48788 |
+| Base + FM without masks (`nosam_fm_13`) | 34.69 | 0.098763 | 0.38016 | 90.472 | 0.13732 | 0.52176 | 0.48494 |
+| Distilled student + unadapted head (`four_13_unadapted`) | 34.81 | 0.098768 | 0.38019 | 90.472 | 0.13736 | 0.52237 | 0.48531 |
+| Distilled student + CPU geometry (`four_13_cpu`) | 34.81 | 0.098683 | 0.37996 | 90.477 | 0.13670 | 0.52363 | 0.48826 |
+| 1-step base + distilled GPU warp (`single_13`) | 34.81 | 0.098128 | 0.38024 | 90.458 | 0.13534 | 0.52090 | 0.48640 |
 
-- **Key Finding:** Training-derived scale calibration accounts for **81.2%** of the raw-to-final AbsRel reduction. Adding the 4-pixel mask-guided warp improves Canny F1 by **+0.00336** over the frozen base (95% scene-bootstrap CI `[+0.00138, +0.00529]`), whereas its margin over matched continued displacement regression is **+0.00003** (`[-0.00108, +0.00087]`), indicating that the spatial warp parameterization and mask support—rather than the FM path-matching objective—drive the boundary gain.
-- **Note on Supervision Scope:** Part 2 evaluates untouched zero-shot UniDepthV2 ViT-S; Part 3 trains lightweight post-processing modules on the NYU training split only (639 fitting / 156 scene-disjoint development images) without fine-tuning any foundation backbone.
+*(Legacy online-SAM objective controls `continued_13` and `rollout_13` remain archived under [results/school_a6000/nyu/](results/school_a6000/nyu/).)*
+
+- **Key Findings (215-scene, 10,000-resample cluster bootstrap in [analysis_efficient/](results/school_a6000/analysis_efficient/)):**
+  - Training-derived scale calibration accounts for **81.3%** of the raw-to-final AbsRel reduction (`0.11454 → 0.09868`, −13.8%).
+  - Over the frozen 4-step base, `four_13_gpu` raises Canny F1 by **+0.00287** (95% CI `[+0.00135, +0.00438]`) while keeping `88.1%` of pixels untouched (`0.0 m` protected change).
+  - Removing semantic cues (`nosam_fm_13`, `+0.00187 [+0.00078, +0.00289]`), omitting head adaptation (`four_13_unadapted`, `+0.00125 [+0.00018, +0.00228]`), or collapsing to a 1-step base (`single_13`, `+0.00272 [+0.00099, +0.00457]`) each degrades Canny F1 significantly; GPU and CPU geometry agree identically (`0.00000`, 654/654 exact ties).
+  - **Honest Distillation Trade-Off (Three-Seed Audit, Seeds 13/37/73):** Distillation is **not lossless**. Across three head seeds on the school RTX A6000, the distilled student averages **0.52216** Canny F1 vs. **0.52354** for online SAM (`-0.00138`, 95% CI `[-0.00236, -0.00040]`; single-step averages `0.52022`). At seed 13, `four_13_gpu` trails online SAM by `-0.00049` (`[-0.00190, +0.00103]`) on Canny F1 and edges it by `+0.00038` on Jump F1 while cutting end-to-end latency by **25.5×**.
+  - **Note on Supervision Scope:** Part 2 evaluates untouched zero-shot UniDepthV2 ViT-S; Part 3 trains lightweight post-processing modules on the NYU training split only (639 fitting / 156 scene-disjoint development images) without fine-tuning any foundation backbone.
 
 ### 2. Middlebury Stereo v3 (`trainQ`, 15 Scenes)
 
@@ -92,27 +80,34 @@ All seven static-depth rows share the exact same 654 official NYU Depth V2 test 
 - **Invalid-prediction rule:** non-finite or `disparity <= 0 px`.
 - **Result:** Mean disparity MAE on valid overlap = **1.986 px**, mean valid ground-truth coverage = **75.285%** ([per_scene.csv](results/school_a6000/stereo/per_scene.csv)).
 
-### 3. Efficiency Summary (RTX A6000 / AMD EPYC 7763)
+### 3. Efficiency Summary (Unified School RTX A6000 / AMD EPYC 7763)
 
-| Method | Device & Precision | Network Input Size | Time / Image or Frame | Peak GPU Allocated |
-|---|---|---|---:|---:|
-| StereoSGBM (15 pairs) | AMD EPYC 7763 (4 CPU threads) | Native `trainQ` grayscale | 33.4 ms | — |
-| UniDepthV2 ViT-S (raw) | RTX A6000 (FP16 autocast) | `490 × 644` | 45.9 ms | 486 MiB |
-| Full without masks (`nosam_fm_13`) | RTX A6000 (FP16 backbone + FP32 refiner) | `490 × 644` | 185.4 ms | 491 MiB |
-| Full pipeline (`fm_13` + SAM ViT-B + SLIC) | RTX A6000 (FP16 backbones + FP32 refiner) | `490 × 644` + `1024 × 1024` | 1676.0 ms | 2,233 MiB |
-| Depth Anything V2 Small (video) | RTX A6000 (FP16 autocast) | `294 × 518` | 40.6 ms | 226 MiB |
-| Video Depth Anything Small (offline) | RTX A6000 (FP16, 32-frame window) | `294 × 518` | 59.1 ms | 1,259 MiB |
+Static-depth timings use 12 fixed NYU images after 2 warmups, resident weights, and synchronized in-memory RGB to CPU depth on the same school RTX A6000 ([efficiency_efficient/benchmark.json](results/school_a6000/efficiency_efficient/benchmark.json)).
 
-Full timing scope, percentiles, and hardware metadata are recorded in [efficiency/timing_summary.json](results/school_a6000/efficiency/timing_summary.json), [stereo/timing.json](results/school_a6000/stereo/timing.json), and [video/timing_repeat/](results/school_a6000/video/timing_repeat/).
+| Method | Params (M) | Device & Precision | Network Input Size | Median Time (ms) | Peak GPU (MiB) |
+|---|---:|---|---|---:|---:|
+| StereoSGBM (15 pairs) | — | AMD EPYC 7763 (4 CPU threads) | Native `trainQ` grayscale | 33.4 | — |
+| UniDepthV2 ViT-S (raw) | 34.18 | RTX A6000 (FP16 autocast) | `490 × 644` | 55.5 | 491 |
+| Distilled 1-step + GPU (`single_13`) | 34.81 | RTX A6000 (FP16 backbone + FP32 refiner) | `490 × 644` | 72.9 | 498 |
+| **Distilled 4-step + GPU (`four_13_gpu`, official)** | **34.81** | **RTX A6000 (FP16 backbone + FP32 refiner)** | **`490 × 644`** | **94.1** | **498** |
+| Distilled 4-step + CPU (`four_13_cpu`) | 34.81 | RTX A6000 + CPU geometry | `490 × 644` | 189.8 | 498 |
+| No-SAM + 4-step + CPU (`nosam_fm_13`) | 34.69 | RTX A6000 + CPU geometry | `490 × 644` | 296.9 | 494 |
+| Online SAM + 4-step + CPU (`fm_13`) | 128.43 | RTX A6000 + SAM ViT-B + SLIC | `490 × 644` + `1024 × 1024` | 2,395.8 | 2,236 |
+| Depth Anything V2 Small (video) | — | RTX A6000 (FP16 autocast) | `294 × 518` | 40.6 | 226 |
+| Video Depth Anything Small (offline) | — | RTX A6000 (FP16, 32-frame window) | `294 × 518` | 59.1 | 1,259 |
+
+Compared with the online-SAM teacher on the exact same school RTX A6000, `four_13_gpu` delivers a **25.5×** end-to-end speedup (**60×** post-processing speedup: `38.9 ms` vs. `2,337.4 ms`; GPU geometry alone cuts post-processing **3.0×** over CPU geometry `117.3 ms`), **73%** fewer parameters, and **78%** lower peak GPU memory. Full timing metadata are recorded in [efficiency_efficient/](results/school_a6000/efficiency_efficient/), [stereo/timing.json](results/school_a6000/stereo/timing.json), and [video/timing_repeat/](results/school_a6000/video/timing_repeat/).
+
+*(On our development RTX 5060 Ti node, the same `four_13_gpu` model achieved `0.098662` AbsRel / `0.523655` Canny F1 at `49.45 ms` vs. `684.25 ms` for online SAM — a `13.8×` same-GPU speedup; see [results/part3_efficient/README.md](results/part3_efficient/README.md).)*
 
 ---
 
-## Representative Historical School Visual Results
+## Representative School RTX A6000 Visual Results
 
-### Difficult NYU Depth V2 Cases & Boundary Overlays (IDs 468, 516, 87)
+### Difficult NYU Depth V2 Cases & Boundary Overlays (IDs 468, 516, 87; 8-Column Raw/Base/Final Comparison)
 ![Difficult NYU cases and Canny edge overlays](results/school_a6000/figures/nyu_cases.png)
 
-### Controlled Depth-Aware Background Blur (NYU ID 87: Raw vs. Final Metric Depth)
+### Controlled Depth-Aware Background Blur (NYU ID 87: Raw UniDepthV2 vs. Official `four_13_gpu`)
 ![Fixed-focus background blur comparison](results/school_a6000/figures/nyu_application.png)
 
 ### Synchronized Frame-Wise vs. Video Relative Depth (`davis_rollercoaster.mp4`, Frame 0)
@@ -197,14 +192,28 @@ python scripts/evaluate_baseline.py
 python scripts/video.py --input-size 294 --allow-short-clip
 ```
 
-### Original Part 3: Historical School A6000 Seven-Method Reproduction
+### Official Part 3: Unified School A6000 Evaluation, Audit & Figure Reproduction
+```bash
+export NYU_DATA_DIR="${NYU_DATA_DIR:-$PWD/data/nyu}"
+python part3/predict_unidepth.py --split test
+python part3/run.py check --gpu
+python part3/run.py evaluate --models raw calibrated base single_base four_13_unadapted four_13_cpu four_13 four_37 four_73 single_13 single_37 single_73 --save-full-models base four_13 single_13 --save-case-ids 0 1 8 13 87 468 516 944
+python part3/run.py benchmark --models raw four_gpu four_cpu single_gpu nosam_original original_sam --include-original
+python scripts/check_school_efficient.py --data "$NYU_DATA_DIR" --scores results/school_a6000/nyu_efficient --predictions outputs/part3_efficient/predictions --output results/school_a6000/nyu_efficient/verification.json
+python scripts/analyze_nyu_efficient.py --data "$NYU_DATA_DIR" --efficient-scores results/school_a6000/nyu_efficient --legacy-scores results/school_a6000/nyu --output results/school_a6000/analysis_efficient
+python scripts/figure_nyu_cases.py --data "$NYU_DATA_DIR" --scores results/school_a6000/nyu_efficient --predictions outputs/part3_efficient/case_predictions --final-method four_13 --output results/school_a6000/figures
+python report/make_profile.py --data "$NYU_DATA_DIR" --predictions outputs/part3_efficient/case_predictions --final-method four_13 --output report/figures/profile.pdf
+python report/make_results.py
+python report/make_costs.py
+```
+
+### Legacy Part 3: Online-SAM Quality Reference & Control Reproduction
 ```bash
 export NYU_DATA_DIR="${NYU_DATA_DIR:-$PWD/data/nyu}"
 python part3/predict_unidepth.py --split test
 python scripts/school_nyu.py --output outputs/school_final/nyu
 python scripts/analyze_nyu_pairs.py --data "$NYU_DATA_DIR" --scores outputs/school_final/nyu --output outputs/school_final/analysis
 python scripts/check_school_nyu.py --data "$NYU_DATA_DIR" --scores outputs/school_final/nyu --predictions outputs/school_final/nyu --output outputs/school_final/nyu/verification.json
-python scripts/figure_nyu_cases.py --data "$NYU_DATA_DIR" --scores outputs/school_final/nyu --predictions outputs/school_final/nyu/predictions --output outputs/school_final/figures
 python scripts/benchmark_nyu_pipeline.py --output outputs/school_final/efficiency
 ```
 

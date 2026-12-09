@@ -32,13 +32,19 @@ The representative excerpts below are recorded in their original language (Chine
 3. Unify the root `README.md`, polish the academic English of the final CVPR report while preserving all experimental numbers and the 6–8 page limit, recompile, verify, and push to GitHub.
 
 
-## Efficient-model promotion (December8,2026)
+## Efficient-model promotion and unified A6000 final report (December 8–9, 2026)
 
-The team selected the four-step distilled-feature + GPU variant as the official
-Part3 implementation. OpenAI Codex assisted with task-feature distillation,
-tensor-resident geometry, controlled accuracy/latency comparisons, portable CLI
-integration, checkpoint packaging and regression checks. Published automatic
-checks accompany the results; the authors retain responsibility for reviewing
-course submissions. The existing school-run PDF remains a historical report.
+The team selected the four-step distilled-feature + GPU variant (`four_13_gpu`) as the
+official Part 3 implementation. OpenAI Codex assisted with task-feature distillation,
+tensor-resident geometry, controlled accuracy/latency comparisons on RTX 5060 Ti,
+portable CLI integration, checkpoint packaging, and regression checks. Antigravity
+assisted with syncing the official PR #5 weights onto the school RTX A6000 node,
+running the unified 654-image evaluation and isolated 6-method latency/memory benchmark
+on the exact same cached A6000 raw UniDepthV2 predictions (including three-seed online-SAM
+and distilled controls), rendering the 8-column qualitative figure with raw UniDepthV2
+and edge overlays, integrating the new architecture figure, refactoring the CVPR report
+tables/text within the 8-page limit, and repackaging `depth_results.zip`.
 
-Representative instruction: “帮我把四步蒸馏+gpu这个模型上传到github作为正式的part3模型”.
+Representative instructions:
+- “帮我把四步蒸馏+gpu这个模型上传到github作为正式的part3模型”
+- “重构消融实验并补全图四加入原始 UniDepth 及 raw edges，替换为新的蒸馏 GPU 架构图，在学校 A6000 上统一重跑并更新最终报告和提交包”

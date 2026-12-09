@@ -6,7 +6,7 @@
 **四步指基础修复器；正式推理不运行SAM、SLIC或区域合并。**
 
 [运行命令](../part3/README.md) · [模型清单](../part3/assets/main_model.json) ·
-[原SAM方法归档](part3-sam-archive.md) · [学校A6000历史结果](../results/school_a6000/README.md)
+[原SAM方法归档](part3-sam-archive.md) · [统一学校A6000最终结果](../results/school_a6000/README.md)
 
 ## 方法
 
@@ -60,7 +60,6 @@ NYU crop `[45:471,41:601]`，有效GT `(0.001,10)`米，预测裁剪 `[0.001,10]
 FM只有一次评估，本实验不证明其优于同表示的回归。
 GPU并行统计与旧CPU统计有小的舍入差异，基础深度对照和开发集审计已保存。
 
-完整记录见 [results/part3_efficient](../results/part3_efficient/README.md)，含21页实验附录。
-旧 `report/Project3_Final_Report.pdf` 继续记录原SAM学校实验，未被改写成新模型报告。
+RTX 5060 Ti 开发期完整记录见 [results/part3_efficient](../results/part3_efficient/README.md)（含 21 页比较附录）；统一学校 RTX A6000 最终实验与正式课程报告见 [results/school_a6000](../results/school_a6000/README.md) 与 [report/Project3_Final_Report.pdf](../report/Project3_Final_Report.pdf)（已统一更新为 `four_13_gpu`）。
 来源沿用 [原方法归档](part3-sam-archive.md) 与 [第三方说明](../THIRD_PARTY_NOTICES.md)：
 UniDepthV2、NYU、SAM、Flow Matching、CVPR2020位移场深度修复。无GRPO或DepthFM权重。

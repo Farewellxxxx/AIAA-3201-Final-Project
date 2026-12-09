@@ -1,4 +1,4 @@
-> 本页复现原在线 SAM 模型的学校 A6000 历史结果。当前正式模型已切换为[四步蒸馏＋GPU](part3.md)，推理和新评估请使用 [Part 3 入口](../part3/README.md)。
+> 当前正式模型已统一切换为[四步蒸馏＋GPU (`four_13_gpu`)](part3.md)，并已完成学校 RTX A6000 全量重跑与报告更新（见根目录 [README.md](../README.md) 与 [results/school_a6000/README.md](../results/school_a6000/README.md)）。本页保留立体/视频复现、历史在线 SAM 对照及新版 `depth_results.zip` 打包命令。
 
 # Reproduce the school-node evaluation
 
@@ -54,12 +54,16 @@ pdflatex -interaction=nonstopmode -halt-on-error -jobname=Project3_Final_Report 
 pdflatex -interaction=nonstopmode -halt-on-error -jobname=Project3_Final_Report main.tex
 ```
 
-To regenerate the report's inputs from the released school results, run `python report/make_pipeline.py`, `python report/make_media.py`, `python report/make_results.py` and `python report/make_costs.py` from the repository root. To rebuild the depth profile, also run `python report/make_profile.py --nyu "$NYU_DATA_DIR/nyu_depth_v2_labeled.mat" --predictions outputs/school_final/nyu/predictions`. Boundary rescoring uses the measured environment's NumPy 1.26.4 and OpenCV 4.11.0, recorded with the [runtime hashes](../results/school_a6000/nyu/provenance.json).
+To regenerate the report's inputs from the unified school results, run `python report/make_media.py`, `python report/make_results.py`, and `python report/make_costs.py` from the repository root (Figure 1 uses the committed vector diagram `report/figures/pipeline.pdf`). To rebuild the depth profile, run `python report/make_profile.py --data "$NYU_DATA_DIR" --predictions outputs/part3_efficient/case_predictions --final-method four_13 --output report/figures/profile.pdf`. Boundary rescoring uses the measured environment's NumPy 1.26.4 and OpenCV 4.11.0, recorded with the [runtime hashes](../results/school_a6000/nyu_efficient/provenance.json).
 
-The course submission contains the PDF and `depth_results.zip`. To rebuild the published package from the original school files, supply the representative NYU arrays and both video NPZ/JSON pairs. The directories below are the defaults for uniform inputs when reproducing on the same setup. If using the delivered ZIP's extracted files, substitute its `nyu/predictions` and `video` directories:
+The course submission contains the PDF and `depth_results.zip`. To rebuild the published package from the unified school files, supply the representative NYU case arrays (`raw`, `base`, `four_13`, and legacy `fm_13`) and both video NPZ/JSON pairs:
 
 ```bash
-python scripts/package_school_outputs.py --predictions outputs/school_final/nyu/predictions --video-arrays results/video --output submission/depth_results.zip
+python scripts/package_school_outputs.py \
+  --predictions outputs/school_final/nyu/predictions \
+  --efficient-predictions outputs/part3_efficient/case_predictions \
+  --video-arrays results/video \
+  --output submission/depth_results.zip
 ```
 
-The packager compares those 13 files to the [school submission manifest](../results/school_a6000/submission_inputs.json) before writing the archive. Different hardware or dependencies can give different floating-point results. Fresh run outputs remain in their own evaluation directories for comparison. The ZIP contains the synchronized comparison, blur demo, 70-frame floating-point sequences, three NYU cases with raw/base/final metric predictions, all quantitative tables and a SHA-256 inventory. The complete 654-image predictions are kept separately in the evaluation shards. The public repository contains the learned refinement checkpoints and links to the larger upstream model weights.
+The packager compares those 16 files (12 case depths and 4 video files) to the [school submission manifest](../results/school_a6000/submission_inputs.json) before writing the archive. Different hardware or dependencies can give different floating-point results. Fresh run outputs remain in their own evaluation directories for comparison. The ZIP contains the synchronized comparison, blur demo, 70-frame floating-point sequences, three NYU cases with `raw`/`base`/`four_13`/`fm_13` float32 metric predictions, the 8-column `nyu_cases.png` and `nyu_application.png`, all unified A6000 quantitative tables, and a SHA-256 inventory. The complete 654-image predictions are kept separately in the evaluation archives. The public repository contains the learned refinement checkpoints and links to the larger upstream model weights.

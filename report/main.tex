@@ -7,145 +7,151 @@
 \let\inputrows\@@input
 \makeatother
 \input{tables/numbers}
+\input{tables/cost-numbers}
 \def\confName{AIAA 3201}
 \def\confYear{2026}
-\title{How Much Can a Four-Pixel Warp Improve Monocular Metric Depth?}
+\title{How Much Can a Four-Pixel Warp Improve Monocular Metric Depth?\\Distilled Task Cues and GPU-Resident Boundary Transport}
 \author{Wenhan Xu \qquad Yongru Chen\\
 The Hong Kong University of Science and Technology (Guangzhou)}
 \newcommand{\repo}{\href{https://github.com/Farewellxxxx/AIAA-3201-Final-Project}{github.com/Farewellxxxx/AIAA-3201-Final-Project}}
 \begin{document}
 \maketitle
 \begin{abstract}
-A monocular depth map can recover room geometry accurately yet misplace a foreground silhouette by several pixels. We study how much of this localization error can be repaired simply by shifting existing depth boundaries. Starting from RGB-only UniDepthV2 predictions, we freeze a training-derived global scale and a recurrent depth corrector, then learn a bounded spatial warp along local edge normals restricted by class-agnostic instance and part masks. On all 654 official NYU Depth V2 test images, the full supervised pipeline lowers mean absolute relative error from \rawAR{} to \fullAR{}. Appending the warp to the frozen base improves depth-edge F1 from \baseF{} to \fullF{}, yet its margin over matched continued displacement regression is only $\regDelta{}$ F1, with a scene-bootstrap interval spanning zero. Complementary experiments on calibrated stereo geometry and a 70-frame relative-depth video highlight correspondence and temporal-stability failures that a static local warp cannot resolve, while a depth-aware background blur study shows where these distinctions matter downstream. Code and results are available at \repo.
+A monocular metric depth map can recover room geometry accurately yet misplace foreground silhouettes by several pixels. While online Segment Anything (SAM) masks help localize warps to object contours, SAM ViT-B dominates deployment cost. Starting from RGB-only UniDepthV2 ViT-S predictions, we freeze training-derived global scale calibration and a four-step recurrent corrector, distill training-only SAM+SLIC boundary, support, and offset cues into a 119K-parameter student, compute exact bounded-band depth geometry on GPU, and apply a single-evaluation ($\alpha=0.5$) four-pixel normal warp. On all 654 official NYU Depth V2 test images on a unified \runDevice{}, this distilled GPU pipeline cuts mean AbsRel from \rawAR{} to \fullAR{} (\rawFullGain\%) and lifts Canny F1 from \baseF{} (frozen base) to \fullF{} ($\warpDelta{}$) and Jump F1 to \fullJ{}. Relative to the online-SAM teacher (\samF{} F1), eliminating online segmentation reduces parameters by \paramDropPct\% (128.43M to 34.81M), peak GPU memory by \memDropPct\% (2,236 to 498 MiB), and median latency by \speedupFactor$\times$ (\origMedianMS{} to \fullMedianMS{} ms). Across three head seeds, distillation trades a small Canny F1 margin ($\threeSeedGap{}$) for efficiency, while matched controls show one-pass regression matches flow matching ($\regDelta{}$ F1). Stereo, 70-frame video, and background-blur studies situate static refinement within broader depth failure modes. Code and results: \repo.
 \end{abstract}
 
 \section{Introduction}
 
-Consider the occlusion boundary between a chair back and a wall behind it. Global scale calibration brings both surfaces closer to their metric distances while still leaving a thin halo of wall depth on the chair silhouette. A local warp can realign that boundary, yet it has little leverage when an entire surface is predicted a meter too close. Pixel-averaged metrics tend to hide boundary misalignment beneath hundreds of thousands of interior pixels, even though edge placement is immediately visible in applications like depth-aware background blur.
+Consider the occlusion boundary between a chair back and a wall behind it. Global scale calibration brings both surfaces closer to metric distance while still leaving a thin halo of wall depth along the chair silhouette. A bounded local warp can realign that boundary, yet it has little leverage when an entire surface is predicted a meter too close. Pixel-averaged metrics conceal boundary misalignment beneath hundreds of thousands of interior pixels, even though contour placement is immediately visible in downstream effects such as depth-aware background blur.
 
-We disentangle three questions: how much accuracy stems from correcting surface distance, how much arises from refining edge position, and whether conditional flow matching (FM) outperforms directly regressing the same displacement field. Starting from the public UniDepthV2 ViT-S checkpoint~\cite{unidepthv2}, we evaluate four cumulative stages under identical test conditions: raw RGB-only metric output, training-set scale calibration, a frozen recurrent refiner, and a boundary warp moving existing depth samples by at most four pixels. Freezing upstream distance correction isolates the boundary module and enables a strictly controlled comparison between direct regression and FM sharing the same input depth, pixel support, and renderer.
+At the same time, guiding a lightweight boundary warp with a foundation segmentation model such as Segment Anything (SAM) creates a severe deployment bottleneck: online SAM ViT-B adds 93.74M parameters and over two seconds per frame on our \runDevice{}, dwarfing the 34.18M-parameter depth backbone. We therefore investigate four questions under a strictly unified evaluation: (1) how much error reduction comes from surface-distance correction versus boundary warping; (2) whether training-only SAM+SLIC task-feature distillation and GPU-resident geometry preserve boundary gains while eliminating online segmentation; (3) how head adaptation, geometry placement, and base-refiner depth (4-step vs.\ 1-step) govern the speed--boundary trade-off; and (4) whether conditional flow matching (FM) outperforms direct displacement regression under identical support.
 
-To situate static boundary refinement within broader depth estimation, we examine two additional regimes with distinct evidence. On rectified Middlebury stereo pairs, known calibration traces depth errors directly back to correspondence failures and rejected disparities. On the designated rollercoaster video, repeated frames expose contour flicker and motion artifacts without per-frame metric ground truth. All static-image comparisons use strictly paired test images.
+Starting from public UniDepthV2 ViT-S~\cite{unidepthv2}, we evaluate cumulative stages—raw RGB-only metric output, training-set scale calibration, a frozen four-step recurrent base, and our official distilled GPU boundary warp (\texttt{four\_13\_gpu})—alongside matched ablations sharing identical cached raw predictions. To situate static boundary refinement within broader depth estimation, we also evaluate calibrated Middlebury stereo geometry and temporal consistency on the designated 70-frame rollercoaster clip.
 
 \begin{figure*}[t]
-\centering\includegraphics[width=.97\textwidth]{pipeline.pdf}
-\caption{Metric refinement pipeline. The upper branch corrects depth magnitudes via training-derived scale calibration and a frozen four-step recurrent refiner; the lower branch predicts where base values should be resampled ($\le 4$ px along local edge normals). RGB and raw depth also guide fallback SLIC superpixels, and the velocity network conditions on pooled image, depth, and boundary features. All learned weights and the global scale are fixed at inference.}
+\centering\includegraphics[width=.96\textwidth]{pipeline.pdf}
+\caption{Official distilled GPU refinement pipeline (\texttt{four\_13\_gpu}). \textbf{(a)}~Inference keeps depth, global statistics, bounded Euclidean geometry, student cues, and single-evaluation ($\mathrm{NFE}=1$, $\alpha=0.5$) resampling on GPU without online SAM/SLIC. \textbf{(b)}~The 118,739-parameter student $q_\psi$ predicts $(\hat E,\hat S,\hat o)$ at $120\times160$. \textbf{(c)}~The 119,714-parameter adapted head $v_\theta$ outputs $a$ with learned skip $\gamma\hat o$. \textbf{(d)}~Two-stage training distills offline SAM+SLIC cues (no depth GT), then adapts $v_\theta$ against cached 60-step teachers $a^*$.}
 \label{fig:pipe}
 \end{figure*}
 
 \section{Related Work}
 
 \paragraph{Correspondence and calibrated geometry.}
-Semi-global matching (SGM) aggregates stereo matching costs along multiple 1D paths to balance piecewise-smooth surfaces against sharp depth discontinuities~\cite{sgm}. Middlebury supplies high-resolution, calibrated stereo pairs with subpixel disparity ground truth~\cite{middlebury}, while KITTI extends geometric benchmarking to autonomous driving scenes~\cite{kitti}. On quarter-resolution Middlebury pairs, a stereo matcher can artificially depress its error by discarding ambiguous regions; reporting both disparity error and valid coverage is therefore essential for faithful interpretation.
+Semi-global matching (SGM) aggregates stereo matching costs along multiple 1D paths to balance piecewise-smooth surfaces against sharp depth discontinuities~\cite{sgm}. Middlebury provides high-resolution, calibrated stereo pairs with subpixel disparity ground truth~\cite{middlebury}, while KITTI extends geometric benchmarking to driving scenes~\cite{kitti}. On quarter-resolution Middlebury pairs, discarding ambiguous pixels can artificially depress error; reporting both disparity MAE and valid coverage is therefore essential.
 
 \paragraph{Monocular depth and metric scale.}
-Dense Prediction Transformers (DPT) aggregate multi-scale transformer representations for dense depth regression~\cite{dpt}. Depth Anything scaled monocular pretraining across massive unlabeled image collections~\cite{da1}, and Depth Anything V2 further sharpened fine detail and robustness by combining synthetic supervision with pseudo-labeled real imagery~\cite{da2}; its frame-wise Small checkpoint provides our single-image video baseline. For zero-shot metric depth, UniDepth jointly infers camera-aware geometry from a single view~\cite{unidepth}, and UniDepthV2 streamlines the architecture with edge-guided supervision and uncertainty estimation~\cite{unidepthv2}. Depth Pro similarly targets sharp metric predictions alongside zero-shot focal-length estimation~\cite{depthpro}. Here, we evaluate UniDepthV2 ViT-S directly in meters from RGB alone, without external intrinsics or test-time scale alignment.
+Dense Prediction Transformers (DPT) aggregate multi-scale transformer features for dense depth prediction~\cite{dpt}. Depth Anything scaled monocular pretraining across large unlabeled image collections~\cite{da1}, and Depth Anything V2 improved fine structure via synthetic supervision and pseudo-labeled real imagery~\cite{da2}; its Small checkpoint serves as our frame-wise video baseline. For zero-shot metric depth, UniDepth jointly infers camera-aware geometry from a single RGB image~\cite{unidepth}, and UniDepthV2 simplifies the architecture with edge-guided supervision and uncertainty estimation~\cite{unidepthv2}. Depth Pro similarly targets sharp metric depth alongside zero-shot focal-length estimation~\cite{depthpro}. We evaluate UniDepthV2 ViT-S directly in meters from RGB alone, without external intrinsics or test-time scale fitting.
 
-\paragraph{Boundary refinement.}
-Ramamonjisoa et al.~\cite{depthdisplacement} showed that learned displacement fields sharpen occlusion boundaries in coarse monocular depth maps, providing the closest precedent for our renderer. We constrain scalar displacements to local edge normals and gate support with class-agnostic Segment Anything (SAM) masks~\cite{segmentanything}, complemented by SLIC superpixels~\cite{slic} on uncovered regions. These partitions capture photometric regions rather than semantic labels and do not guarantee that every appearance edge marks a depth jump. We also evaluate conditional flow matching~\cite{flowmatching}, regressing a deterministic velocity along linear paths from zero to a target offset lattice with one selected inference step.
+\paragraph{Boundary refinement and distillation.}
+Ramamonjisoa et al.~\cite{depthdisplacement} demonstrated that learned displacement fields sharpen occlusion boundaries in coarse monocular depth maps, providing the closest precedent for our renderer. We constrain scalar displacements to local edge normals and previously gated support using online Segment Anything (SAM)~\cite{segmentanything} masks plus SLIC superpixels~\cite{slic}. Because online SAM accounts for nearly all post-processing cost, our official pipeline distills SAM+SLIC boundary, support, and normal-offset targets into a compact 119K-parameter student CNN used solely for this task, eliminating online segmentation at inference. We also evaluate conditional flow matching~\cite{flowmatching} with one selected deployment step against matched direct regression.
 
 \paragraph{Temporal depth.}
-Optical-flow methods such as RAFT estimate dense motion by iteratively updating a flow field from all-pairs correlations~\cite{raft}. Although warping can transfer depth across co-visible surfaces, disocclusions break correspondence. Video Depth Anything (VDA) instead uses a spatial-temporal head with temporal gradient supervision and keyframe-based sliding windows~\cite{vda}. We compare its offline Small checkpoint against frame-wise Depth Anything V2 Small on identical frames.
+Optical-flow methods such as RAFT estimate dense motion via iterative updates over all-pairs correlations~\cite{raft}, but disocclusions disrupt warp-based depth propagation. Video Depth Anything (VDA) instead introduces a spatial-temporal head with temporal gradient supervision and keyframe-based sliding windows~\cite{vda}. We compare its offline Small checkpoint against frame-wise Depth Anything V2 Small on identical frames.
 
 \section{Method}
 
 \subsection{Stereo disparity and metric depth}
 
-In rectified stereo pairs, the horizontal disparity $d$ between corresponding points encodes scene depth. Using OpenCV's grayscale StereoSGBM implementation~\cite{opencv}, we configure a $5\times5$ matching block with three-way cost aggregation, minimum disparity zero, and per-scene disparity ranges rounded up to multiples of 16. We set smoothness penalties $P_1=200$ and $P_2=800$, uniqueness ratio $10$, and speckle filtering with a 100-pixel window and range $2$. After dividing the fixed-point output by 16, valid pixel disparities convert to metric depth (in meters) via
+In rectified stereo pairs, horizontal disparity $d$ encodes scene depth. Using OpenCV's grayscale StereoSGBM~\cite{opencv}, we configure a $5\times5$ matching block with three-way aggregation, minimum disparity zero, per-scene disparity ranges rounded up to multiples of 16, smoothness penalties $P_1=200$, $P_2=800$, uniqueness ratio 10, and speckle filtering (window 100, range 2). Dividing the fixed-point output by 16 yields pixel disparity $d$, converted to metric depth (meters) via
 \begin{equation}
     z = \frac{fB}{1000(d+o)} ,
     \label{eq:stereo}
 \end{equation}
-where $f$ is the focal length in pixels, $o$ is the principal-point horizontal offset (\texttt{doffs}) in pixels, and $B$ is the stereo baseline in millimeters, all taken from each scene's quarter-resolution calibration file. Because a one-pixel disparity error induces a first-order depth perturbation of $fB/[1000(d+o)^2]$, matching noise amplifies quadratically with range. Nonfinite and nonpositive disparities yield no valid metric distance and are retained as an explicit invalid mask for visualization and coverage reporting.
+where focal length $f$ (px), principal-point offset $o$ (\texttt{doffs}, px), and baseline $B$ (mm) come from each quarter-resolution calibration file. Because a 1-px disparity error perturbs depth by $fB/[1000(d+o)^2]$, matching noise amplifies quadratically with range. Nonfinite and nonpositive disparities are flagged as invalid for visualization and coverage reporting.
 
 \subsection{Metric depth before the boundary warp}
 
 \paragraph{Pretrained metric prediction.}
-As illustrated in Figure~\ref{fig:pipe}, each NYU evaluation begins with a single $480\times640$ RGB image passed through the official \href{https://github.com/lpiccinelli-eth/UniDepth}{\texttt{infer(rgb)}} interface of UniDepthV2 ViT-S, which estimates camera geometry internally. We preserve the repository's native image preprocessing, save raw metric predictions as float32 arrays in meters, and reuse those exact cached predictions across every downstream stage so that all comparisons remain strictly paired. Test ground truth is never accessed prior to final scoring.
+As shown in Fig.~\ref{fig:pipe}a, each $480\times640$ NYU RGB image passes through UniDepthV2 ViT-S's official \href{https://github.com/lpiccinelli-eth/UniDepth}{\texttt{infer(rgb)}} interface, which predicts internal camera geometry and metric depth $d_0$ in meters. We preserve native preprocessing, cache float32 predictions, and reuse identical raw inputs across every downstream stage so all comparisons remain strictly paired. Test ground truth is never accessed prior to final scoring.
 
 \paragraph{Global scale calibration.}
-Given raw training predictions $p_i$ and ground-truth depths $g_i$, we solve for a single positive global multiplier $s$ minimizing sampled mean absolute relative error. Rewriting $|s p_i - g_i|/g_i = (p_i/g_i)|s - g_i/p_i|$ reveals that the exact minimizer is the $(p_i/g_i)$-weighted median of the pixelwise ratios $g_i/p_i$. Sampling 2,048 valid pixels per image across 639 training images yields $s=0.938853$, which is then frozen for every test image. Because uniform scaling preserves relative ordering and edge locations, any improvement at this stage purely reflects global scale bias rather than boundary realignment.
+Given raw training predictions $d_{0,i}$ and ground-truth depths $g_i$, minimizing sampled mean AbsRel rewrites $|s d_{0,i}-g_i|/g_i = (d_{0,i}/g_i)|s - g_i/d_{0,i}|$, whose exact minimizer is the $(d_{0,i}/g_i)$-weighted median of $g_i/d_{0,i}$. Sampling 2,048 valid pixels per image across 639 training images gives $s=0.938853$, producing $p = 0.938853\,d_0$ with zero test-set fitting. Uniform scaling preserves relative ordering and contour positions, isolating global scale bias.
 
-\paragraph{Frozen recurrent correction.}
-To correct spatially varying surface bias prior to boundary refinement, a four-level convolutional encoder--decoder (390,097 parameters) iteratively updates log calibrated depth over four steps. Its inputs concatenate RGB, coarse log depth, horizontal and vertical depth gradients, the running residual, and the step index, with global RGB and log-depth statistics conditioning the bottleneck. Trained on NYU with depth and gradient supervision and subsequently frozen, this module produces the \emph{base} depth map $b$. Together with global scaling, this stage separates the complete supervised pipeline from the zero-shot pretrained backbone.
+\paragraph{Frozen base depth correction.}
+To remove spatially varying surface bias before boundary warping, a four-level convolutional encoder--decoder (390,097 parameters) iteratively updates $\log p$ over four shared-weight passes, conditioned on RGB, coarse log depth, spatial depth gradients, running residual, step index, and GPU-computed global RGB/log-depth statistics. Trained on NYU with depth and gradient supervision and then frozen, it outputs the \emph{base} depth $b$. For speed--quality ablation, we also evaluate a frozen single-step direct-regression base (\texttt{base\_reg\_13}, identical parameter count, one forward pass).
 
-\subsection{Mask-guided boundary transport}
+\subsection{Distilled task cues and GPU boundary transport}
 
-\paragraph{Defining active warp support.}
-We identify candidate discontinuities wherever horizontal or vertical finite differences in $\log b$ exceed $0.03$. Local unit normals $\mathbf{n}$ are extracted from the gradient of a Gaussian-smoothed log-depth map and propagated from the nearest candidate edge to surrounding pixels. A smooth spatial gate $G$ restricts motion to an eight-pixel band around candidate discontinuities, tapering smoothly toward the band perimeter while protecting an eight-pixel border along the image frame. To tie warps to photometric object boundaries, we retain support only near candidates lying within four pixels of a region boundary, lightly Gaussian-smoothed. Class-agnostic regions are generated using the official \href{https://github.com/facebookresearch/segment-anything}{SAM ViT-B} automatic mask generator—layering smaller masks atop larger ones to preserve fine parts—while uncovered background pixels are partitioned via scikit-image SLIC superpixels~\cite{scikit} computed over RGB and raw log depth.
+\paragraph{Training-only SAM+SLIC task-feature distillation.}
+Candidate discontinuities occur where adjacent pixels satisfy a relative depth jump equivalent to $|\Delta\log b|>0.03$. In the original teacher pipeline, online \href{https://github.com/facebookresearch/segment-anything}{SAM ViT-B} masks layered small-over-large and completed with RGB+depth SLIC superpixels~\cite{scikit} restricted active warp support to within four pixels of photometric region edges. To remove this 93.74M-parameter bottleneck at inference, we distill three task-specific $120\times160$ cues—boundary probability $\hat E$, band-support probability $\hat S$, and signed normal offset $\hat o$—into a 118,739-parameter encoder--decoder student $q_\psi$ (Fig.~\ref{fig:pipe}b). Taking $4\times$-pooled 6-channel inputs $(I,\log b,\nabla\log b)$, $q_\psi$ trains for 3,000 updates (lr $3\times10^{-4}$) solely against cached SAM+SLIC teacher cues on the 639 fitting images under
+\begin{equation}
+    \mathcal{L}_{\mathrm{distill}} = \mathrm{BCE}_E + \mathrm{BCE}_S + 4\,\mathrm{SmoothL1}_o ,
+    \label{eq:distill}
+\end{equation}
+where $\mathrm{BCE}_E$ uses $1+4E$ positive weighting and the support and offset terms ($\beta=0.1$) are masked to the active depth band; no depth ground truth enters distillation. The student is then frozen and shared across all head seeds and base variants.
 
-\paragraph{Displacement parameterization and resampling.}
-A lightweight velocity network (119,714 parameters) predicts a scalar control field $a$ on a $4\times$-downsampled $120\times160$ lattice. Its 11 static conditioning channels stack RGB, $\log b$, two spatial depth gradients, the mask boundary map, gate $G$, two normal components, and the signed distance to the nearest mask boundary, augmented by the current scalar state and time $t$. Let $U$ denote bilinear upsampling to full resolution; the resulting pixelwise sampling offset is
+\paragraph{GPU-resident depth geometry and resampling.}
+Rather than transferring $b$ to CPU for SciPy Euclidean distance transforms, we compute exact bounded-band depth geometry directly on GPU: a row-wise nearest-edge pass followed by a $\pm8$-row search finds the exact Euclidean nearest discontinuity within the 8-pixel band (zeroing normals outside and protecting an 8-pixel frame border), matching CPU EDT tie-breaking. Local unit normals $\mathbf{n}$ come from Gaussian-smoothed $\log b$ gradients, and the final warp gate fuses depth band and student support via $G = G_0\,U(\hat S)$, where $U$ denotes bilinear upsampling to $480\times640$.
+
+A 119,714-parameter velocity network $v_\theta$ (Fig.~\ref{fig:pipe}c) ingests 11 pooled conditioning channels $c=[P_4(I,\log b,\nabla\log b),\hat E,P_4(G),P_4(\mathbf{n}),\hat o]$ plus state $a_t$ and time $t$, outputting $v_\theta = W_{1\times1}h + \gamma\hat o$ on the $120\times160$ lattice. At deployment ($\mathrm{NFE}=1$, $a_0=0$, $t=0$), the pixelwise sampling offset is
 \begin{equation}
  \mathbf{u}(x) = 4\,G(x)\,
-    \operatorname{clip}\big(U(a)(x),-1,1\big)\,\mathbf{n}(x).
+    \operatorname{clip}\big(\alpha\,U(a)(x),-1,1\big)\,\mathbf{n}(x),
  \label{eq:warp}
 \end{equation}
-We bilinearly resample $b$ at $x+\mathbf{u}(x)$, subtracting the zero-displacement interpolation and adding back the original pixel value to eliminate identity drift; pixels where $G(x)=0$ are copied verbatim. Shifting existing samples across a local step repositions its contour without synthesizing new depth values, meaning that surfaces absent from $b$ remain fundamentally unrecoverable.
+with development-selected strength $\alpha=0.5$. We bilinearly resample $b$ at $x+\mathbf{u}(x)$ with identity-drift subtraction so $G(x)=0\Rightarrow \hat d(x)=b(x)$ identically, transferring $\hat d$ to CPU once. Shifting existing samples repositions contours without synthesizing surfaces absent from $b$.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{profile.pdf}
-\caption{Cross-sectional depth profile along the yellow line in NYU bookstore image 87 (column 402, rows 234--264, prior to evaluation clipping). Base and final predictions diverge cleanly across the foreground transition near row 248, yet both retain a multi-meter underestimate on the distant background.}
+\caption{Cross-sectional depth profile along the yellow line in NYU bookstore ID 87 (column 402, rows 234--264, before clipping). Base and official \texttt{four\_13\_gpu} predictions diverge cleanly across the foreground step near row 248, while leaving the multi-meter background underestimate unchanged.}
 \label{fig:profile}
 \end{figure}
 
-Figure~\ref{fig:profile} illustrates this mechanism along a measured 1D slice: near the transition at row 248, bilinear resampling shifts the predicted depth from 5.71 to 4.70 m, whereas a few rows into the foreground the two curves nearly coincide, leaving the multi-meter background error untouched.
+Figure~\ref{fig:profile} shows this effect along a 1D slice: at row 248, resampling shifts predicted depth from 5.71 to 4.59 m, whereas interior foreground and background regions remain intact.
 
-\paragraph{Teacher optimization and flow-matching adaptation.}
-On each fitting image, up to 60 projected Adam updates optimize a ground-truth target lattice $a^*$ minimizing gated relative-depth error, signed gradient disagreement, and distance to ground-truth edges, regularized by total variation, magnitude, and local Jacobian penalties to prevent folding warps. Ground-truth depth is used exclusively to construct these training targets; inference relies strictly on RGB and the frozen base prediction.
-
-We first initialize the network via direct regression to $a^*$. From this shared checkpoint, conditional FM samples linear paths $a_t = t\,a^*$ and regresses the constant conditional velocity $a^*$ under the active-support objective
+\paragraph{Two-stage head adaptation and controlled ablations.}
+On each fitting image, 60 projected Adam updates precompute a ground-truth displacement lattice $a^*$ minimizing gated relative depth error, signed gradient disagreement, and edge distance with TV, magnitude, and Jacobian-folding penalties. Starting from the frozen online-SAM FM head initializer (seeds 13, 37, 73), Stage 2 adapts $v_\theta$ for 1,500 updates (lr $10^{-5}$) with frozen $q_\psi$ and $b$ under
 \begin{equation}
- \mathcal L_{\mathrm{match}} =
-     \mathbb E_{t}\left[\|v_{\theta}(a_t,t,c)-a^*\|^2_{\mathrm{active}}\right],
+ \mathcal L =
+     \mathbb E_{t}\left[\|v_{\theta}(t\,a^*,t,c)-a^*\|^2_{\mathrm{active}}\right] + \mathcal{L}_{\mathrm{geo}},
  \label{eq:fm}
 \end{equation}
-with 20\% of time samples fixed at $t=0$ and the remainder drawn uniformly on $[0,1]$. Simultaneously, we integrate the learned velocity from zero, render the warped depth, and backpropagate the geometric loss (using two Euler steps during the first third of adaptation and four thereafter). Development selection chose a single function evaluation at full displacement strength for our primary checkpoint, making deployed inference deterministic and directly comparable to one-pass displacement regression.
+sampling $t=0$ with 20\% probability and $t\sim\mathcal U[0,1]$ otherwise, with $\mathcal{L}_{\mathrm{geo}}$ computed from a one-evaluation rendered warp. On our primary seed 13, development screening selects step 1,250 and $\alpha=0.5$ (\texttt{four\_13\_gpu}).
 
-\paragraph{Controlled ablations.}
-To isolate the contribution of each design choice, we train three matched controls. Starting from the identical mask-guided regression initializer, \emph{continued regression} trains directly against $a^*$ for the same 1,500 additional updates, while \emph{unrolled loss only} optimizes through integrated predictions without $\mathcal L_{\mathrm{match}}$ (note that extra velocity evaluations alter per-update compute). Separately, \emph{FM without masks} starts from a matched mask-free regression initializer under a wider depth-only gate; because development selection chose half strength for the mask-free model versus full strength for the mask-guided model, this comparison reflects each variant's best selected operating point.
+We evaluate five matched lightweight and distillation controls on identical cached A6000 raw inputs—comparing \texttt{four\_13\_gpu} against the online-SAM teacher (\texttt{fm\_13}), mask-free FM (\texttt{nosam\_fm\_13}), student cues fed into the unadapted \texttt{fm\_13} head (\texttt{four\_13\_unadapted}, $\alpha=0.5$), CPU geometry (\texttt{four\_13\_cpu}), and the 1-step base branch (\texttt{single\_13})—alongside three-seed audits across head seeds 13/37/73 and an archived online-SAM regression control (\texttt{continued\_13}).
 
 \section{Evaluation Protocol}
 
-All static evaluations use the official NYU Depth V2 labeled split~\cite{nyu} (795 training, 654 test images). We split training by scene into 639 fitting images (199 scenes) and 156 development images (50 scenes) so scale calibration, recurrent correction, and teacher targets never touch development or test scenes. Boundary models train on batches of eight $192\times256$ crops for 1,500 initialization updates ($10^{-4}$ lr) and 1,500 adaptation updates ($10^{-5}$ lr). Checkpoints are screened on 24 fixed development images, and step count $\{1,2,4\}$ plus strength $\{0,0.25,0.5,1\}$ are frozen across all 156 development images by rewarding boundary F1 and lower band AbsRel subject to degradation caps on all three global metrics. Earlier exploratory rounds inspected the official test set, which limits strict out-of-sample claims; all final checkpoints remained frozen throughout the unified evaluation.
+All static experiments use the official NYU Depth V2 labeled split~\cite{nyu} (795 train, 654 test). Training is split by scene into 639 fitting images (199 scenes) and 156 development images (50 scenes) so calibration, base refinement, student distillation, and displacement teachers never touch development or test scenes. Checkpoints are screened on 24 fixed development images, and strength $\alpha\in\{0,0.25,0.5,1\}$ is frozen across all 156 development images by minimizing boundary cost subject to degradation caps on all three global metrics. Earlier exploratory rounds inspected the test set, making all test evaluations exploratory under frozen final weights.
 
 \begin{table*}[t]
-\centering\small
-\begin{tabular}{lrrrrrr}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{lrrrrrrr}
 \toprule
-& \multicolumn{3}{c}{Global metric depth} & \multicolumn{3}{c}{Boundary diagnostics}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Method & AbsRel $\downarrow$ & RMSE (m) $\downarrow$ & $\delta_1$ (\%) $\uparrow$ & Band AbsRel $\downarrow$ & Canny F1 $\uparrow$ & Jump F1 $\uparrow$\\
+& & \multicolumn{3}{c}{Global metric depth} & \multicolumn{3}{c}{Boundary diagnostics}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Method & Params (M) & AbsRel $\downarrow$ & RMSE (m) $\downarrow$ & $\delta_1$ (\%) $\uparrow$ & Band AbsRel $\downarrow$ & Canny F1 $\uparrow$ & Jump F1 $\uparrow$\\
 \midrule
 \inputrows{tables/nyu.tex}
 \bottomrule
 \end{tabular}
-\caption{Unified evaluation across all 654 official NYU Depth V2 test images on the \runDevice{} node. The top three rows sequentially add training-only scale calibration and frozen recurrent correction to pretrained UniDepthV2 ViT-S. The bottom four rows all start from that identical frozen base and learn bounded spatial warps, culminating in the development-selected primary model (seed 13).}
+\caption{Unified evaluation across all 654 official NYU Depth V2 test images on the \runDevice{} node using identical cached raw UniDepthV2 inputs (zero discrepancy on shared raw/calibrated rows; independent float32 rescoring of \texttt{base}, \texttt{four\_13}, and \texttt{single\_13} verified with max discrepancy 0.0). Top four rows show the progressive Part~2 to Part~3 official distilled GPU pipeline; bottom five rows present controlled online-SAM teacher, mask-free, unadapted-head, CPU-geometry, and 1-step base ablations (seed 13).}
 \label{tab:nyu}
 \end{table*}
 
 \paragraph{Metric depth protocol.}
-Following the course specification, MATLAB RGB and filled depth arrays are transposed to native $480\times640$ image coordinates with zero-based indices. Metrics are computed over the half-open Python crop $[45{:}471,\,41{:}601]$ on finite ground-truth pixels strictly within $(0.001, 10)$ meters, with predictions clipped to the same interval. For each image we compute mean $|p-g|/g$ (AbsRel), root mean squared error (RMSE), and threshold accuracy $\max(p/g,g/p)<1.25$ ($\delta_1$), then average equally over all 654 test images. Every table row shares identical splits, raw inputs, masks, and output resolution, with zero test-set scale alignment.
+MATLAB RGB and filled depth arrays are transposed to $480\times640$ zero-based coordinates. Metrics are computed on crop $[45{:}471,\,41{:}601]$ over finite ground truth in $(0.001,10)$ m with predictions clipped to $[0.001,10]$ m, averaging AbsRel, RMSE, and $\delta_1$ equally across all 654 test images with zero test-set scale alignment.
 
 \paragraph{Boundary agreement.}
-To quantify contour alignment, we run Canny edge detection~\cite{canny} independently on predicted and filled ground-truth depth maps: valid-crop 2nd and 98th percentiles define a linear 8-bit mapping, followed by a $5\times5$ Gaussian filter ($\sigma=1$) and hysteresis thresholds 40 and 80. Predicted and reference edge pixels match within a two-pixel disk radius, yielding precision, recall, and harmonic-mean Canny F1. As a complementary threshold-free check, Jump F1 matches hard log-depth steps exceeding 0.03 within a one-pixel tolerance. Valid masks are eroded by four pixels for Canny and two pixels for Jump F1 to exclude crop-border artifacts, and Band AbsRel averages relative error within a three-pixel dilation of reference jump pixels. Because percentile normalization largely factors out multiplicative scaling, Canny F1 isolates contour geometry from global scale bias.
+Canny edge detection~\cite{canny} runs independently on predicted and filled ground-truth depths after 2nd--98th percentile 8-bit scaling, $5\times5$ Gaussian smoothing ($\sigma=1$), and hysteresis thresholds 40/80, matching edges within a 2-px disk for Canny F1. Jump F1 matches $|\Delta\log d|>0.03$ within 1 px; masks are eroded by 4 px (Canny) and 2 px (Jump), and Band AbsRel averages relative error within a 3-px dilation of reference jumps.
 
 \paragraph{Stereo and video protocols.}
-On Middlebury, we evaluate all 15 \texttt{trainQ} pairs by computing disparity MAE over the overlap of finite positive ground truth and valid predictions, paired with the fraction of valid ground-truth pixels covered, averaged equally across scenes. For video evaluation, the official rollercoaster asset contains 70 authentic frames at 24 fps, all processed in exact order without padding using the official \href{https://github.com/DepthAnything/Depth-Anything-V2}{DA V2} and \href{https://github.com/DepthAnything/Video-Depth-Anything}{VDA} Small checkpoints. Both models ingest identically resized RGB frames and are rendered with a shared colormap under independent clip-wide fixed normalizations; colors denote relative depth within each method rather than a common metric scale.
+On Middlebury, we evaluate all 15 \texttt{trainQ} pairs by disparity MAE over finite positive GT overlap paired with valid GT coverage. For video, all 70 authentic 24-fps frames of \texttt{davis\_rollercoaster.mp4} are processed identically by DA V2 Small and offline VDA Small with shared colormaps under independent clip-wide fixed normalizations; outputs represent relative depth rather than a shared metric scale.
 
 \section{Results}
 
 \subsection{Metric correction and boundary localization}
 
-Table~\ref{tab:nyu} summarizes all seven paired evaluations on the 654 NYU test images. Overall, the complete supervised pipeline cuts mean AbsRel by \rawFullGain\% relative to zero-shot UniDepthV2 (from \rawAR{} to \fullAR{}). Decomposing this gain confirms the geometric intuition: global scale calibration alone reduces AbsRel to \calAR{}, accounting for \scaleShare\% of the entire raw-to-final drop; frozen recurrent refinement lowers it further to \baseAR{}; and the four-pixel boundary warp contributes a modest additional step to \fullAR{}. Because interior surfaces dominate pixel area while the warp is confined to narrow edge bands, this ordering is expected—as is the fact that scalar calibration leaves percentile-normalized Canny F1 essentially unchanged.
+Table~\ref{tab:nyu} reports all nine paired evaluations on the 654 NYU test images. Overall, the official distilled GPU pipeline (\texttt{four\_13\_gpu}) cuts mean AbsRel by \rawFullGain\% relative to zero-shot UniDepthV2 (from \rawAR{} to \fullAR{}). Global scale calibration alone lowers AbsRel to \calAR{} (\scaleShare\% of the total reduction) without shifting Canny F1; the frozen four-step base reduces AbsRel to \baseAR{}; and the distilled four-pixel warp adds a modest global step to \fullAR{} while raising Canny F1 from \baseF{} to \fullF{} (\warpDelta{}) and Jump F1 from 0.48057 to \fullJ{}.
 
 \begin{figure*}[t]
 \centering\includegraphics[width=.88\textwidth]{paired.pdf}
-\caption{Per-image paired distributions across all 654 NYU test images. Left: points below the diagonal indicate lower AbsRel for the complete pipeline relative to pretrained UniDepthV2. Right: Canny F1 differences (final minus frozen base) isolate the effect of the four-pixel boundary warp, with outer bins aggregating shifts below $-0.06$ or above $+0.06$.}
+\caption{Per-image paired distributions across all 654 NYU test images (\runDevice{}). Left: points below the diagonal indicate lower AbsRel for official \texttt{four\_13\_gpu} relative to pretrained UniDepthV2. Right: Canny F1 differences (final minus frozen base) isolate the distilled four-pixel boundary warp, with outer bins aggregating shifts below $-0.06$ or above $+0.06$.}
 \label{fig:pair}
 \end{figure*}
 
-Figure~\ref{fig:pair} unpacks the per-image variance behind these aggregate averages. Compared with raw UniDepthV2, \rawBetter{} test images achieve lower AbsRel while \rawWorse{} degrade. Isolating the boundary warp against the frozen base yields higher Canny F1 on \warpBetter{} images, lower F1 on \warpWorse{}, and two ties. These two diagnostics answer distinct questions: a room can benefit markedly from global rescaling even as an individual contour shifts in the wrong direction.
+Figure~\ref{fig:pair} unpacks per-image variability: relative to pretrained UniDepthV2, \rawBetter{} test images achieve lower AbsRel while \rawWorse{} degrade; relative to the frozen base, the distilled warp improves Canny F1 on \warpBetter{} images, lowers F1 on \warpWorse{}, and ties on two.
 
 \input{controlled}
 \input{qualitative}
@@ -153,12 +159,12 @@ Figure~\ref{fig:pair} unpacks the per-image variance behind these aggregate aver
 
 \section{Conclusion}
 
-Across stereo coverage, monocular metric accuracy, and video stability, each benchmark probes distinct failure modes. On NYU Depth V2, training-derived scale calibration and recurrent correction drive nearly all global error reduction. Restricting a learned four-pixel warp with class-agnostic masks yields a reproducible boundary gain over the frozen base and mask-free baseline, yet a matched one-pass regressor captures virtually all of that gain. Because development selection favors single-step inference, our results offer little justification for multi-step FM integration at deployment.
+Across calibrated stereo, monocular metric depth, and relative-depth video, each benchmark exposes distinct failure modes. On NYU Depth V2, training-only scale calibration and frozen four-step recurrent correction drive almost all global metric error reduction. Distilling offline SAM+SLIC boundary cues into a 119K-parameter student and moving exact bounded-band depth geometry onto GPU eliminates online segmentation, yielding a \speedupFactor$\times$ speedup, \paramDropPct\% parameter reduction, and \memDropPct\% peak memory drop on the \runDevice{} while retaining statistically significant boundary gains over both the frozen base and mask-free baseline. At the same time, our three-seed audit shows that distillation is not lossless compression, 1-step base simplification degrades boundary F1 despite lower AbsRel, and one-evaluation FM does not establish an advantage over matched displacement regression.
 
-Fundamentally, local resampling cannot reconstruct surfaces omitted by the base predictor. Evaluating against manually annotated NYU occlusion boundaries~\cite{depthdisplacement} would avoid filled-sensor artifacts. Future work could explore confidence-gated abstention, adaptive search radii where visual evidence supports larger shifts, and locked-protocol evaluation on an independent RGB-D dataset to verify cross-domain generalization.
+Fundamentally, local resampling cannot synthesize omitted surfaces or repair multi-meter room-scale errors, and our distilled student approximates task-specific cues rather than general-purpose segmentation. Future work should evaluate against manually annotated NYU occlusion boundaries~\cite{depthdisplacement}, explore confidence-gated abstention, and verify cross-dataset generalization under a locked protocol.
 
 \paragraph{AI assistance.}
-OpenAI Codex~\cite{codex} assisted with environment setup, experiment execution, evaluation and plotting scripts, packaging, and initial report drafting; Antigravity assisted with requirement auditing, README unification, and English prose polishing. The authors directed all technical decisions and verified all reported metrics and deliverables. Representative prompts and scope details are archived in \texttt{report/AI\_PROMPTS.md}.
+OpenAI Codex~\cite{codex} assisted with initial school environment setup, task-feature distillation, GPU geometry, and packaging; Antigravity assisted with requirement auditing, unified school A6000 re-evaluation of the distilled ablation suite, 8-column qualitative visualization, and CVPR manuscript refinement. All technical decisions, reported metrics, and deliverables were verified by the authors; representative prompts are archived in \texttt{report/AI\_PROMPTS.md}.
 
 \clearpage
 {\small\bibliographystyle{ieeenat_fullname}\bibliography{references,sources-extra}}

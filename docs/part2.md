@@ -1,4 +1,6 @@
-# Wenhan XU — Part 2 reproduction
+# Wenhan XU — Part 2 reproduction (Archive)
+
+> 本页保留 Part 2 阶段本机交接记录；最终报告采用的统一学校 RTX A6000 复现结果见根目录 [README.md](../README.md) 与 [results/school_a6000/README.md](../results/school_a6000/README.md)。
 
 当前任务是运行和解释官方预训练模型的结果，不训练模型、不修改模型方法。
 Yongru CHEN 负责 Part 1。视频比较中的逐帧 DA V2-S 是双方衔接的基线，
