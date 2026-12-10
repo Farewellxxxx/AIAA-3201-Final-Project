@@ -38,7 +38,7 @@ The team selected the four-step distilled-feature + GPU variant (`four_13_gpu`) 
 official Part 3 implementation. OpenAI Codex assisted with task-feature distillation,
 tensor-resident geometry, controlled accuracy/latency comparisons on RTX 5060 Ti,
 portable CLI integration, checkpoint packaging, and regression checks. Antigravity
-assisted with syncing the official PR #5 weights onto the school RTX A6000 node,
+assisted with syncing the released distilled weights onto the school RTX A6000 node,
 running the unified 654-image evaluation and isolated 6-method latency/memory benchmark
 on the exact same cached A6000 raw UniDepthV2 predictions (including three-seed online-SAM
 and distilled controls), rendering the 8-column qualitative figure with raw UniDepthV2
